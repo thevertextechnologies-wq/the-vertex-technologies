@@ -173,7 +173,7 @@ function MeetTheTeamPage() {
           />
 
           {/* Team member cards — glass, portrait photo, brand accent, LinkedIn */}
-          <Stagger className="mx-auto mt-14 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="mx-auto mt-14 grid max-w-4xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {teamMembers.map((m) => (
               <StaggerItem
                 key={m.name}
