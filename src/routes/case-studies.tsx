@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Clock } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, ExternalLink } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import PageBanner from "@/components/PageBanner";
 import bannerCases from "@/assets/banner-cases.jpg";
 import featuredRadiance from "@/assets/Case Studies Featured Image/Radiance Fearured image.webp";
 import featuredWhatsappAi from "@/assets/Case Studies Featured Image/the-vertex-technologies-agentic-ai-whatsapp-automation.webp";
+import logoDrWarisAnwar from "@/assets/projects/dr-waris-anwar-aesthetics.jpeg";
+import logoPremiumPackagingAmerica from "@/assets/projects/premiumpackagingamerica.jpg";
+import logoCitiHousingPk from "@/assets/projects/citi-housing-pk.jpeg";
+import logoEliteHorizon from "@/assets/projects/elitehorizontourism.jpeg";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
 import CTASection from "@/components/CTASection";
@@ -50,32 +54,60 @@ const published = {
 
 const cases = [
   {
-    tag: "AI Operations",
+    tag: "AI Automation & Triage",
     color: "var(--brand-red)",
-    title: "AI‑driven operations upgrade",
-    body: "A growing service business struggled with manual workflows and delayed responses. By deploying AI-powered workflows and optimizing internal processes, we helped them increase efficiency, reduce operational load and scale without complexity.",
-    stats: [{ k: "Efficiency", v: "↑ Significant" }, { k: "Manual load", v: "Reduced" }],
+    client: "Aesthetics by Dr Waris Anwar",
+    logo: logoDrWarisAnwar,
+    title: "Dr Waris Anwar: AI Patient Booking & Fast Triage",
+    body: "Automated consultation booking, pre-treatment instructions, and procedure inquiries on WhatsApp for a leading aesthetics clinic, eliminating front-desk delays and capturing inquiries outside business hours.",
+    stats: [
+      { k: "First response", v: "<45s" },
+      { k: "Booking conversion", v: "+68%" },
+      { k: "Availability", v: "24/7" },
+    ],
+    url: "https://aesthetics.com.pk/",
+  },
+  {
+    tag: "Digital Marketing Systems",
+    color: "var(--brand-blue)",
+    client: "Premium Packaging America (USA)",
+    logo: logoPremiumPackagingAmerica,
+    title: "Premium Packaging America: US B2B Inbound Engine",
+    body: "Engineered high-intent search acquisition funnels and custom quote calculation workflows for North American custom packaging buyers, driving scalable high-ticket B2B inquiries.",
+    stats: [
+      { k: "Qualified inquiries", v: "+185%" },
+      { k: "Market", v: "USA" },
+      { k: "Organic growth", v: "3.2x" },
+    ],
+    url: "https://premiumpackagingamerica.com/",
+  },
+  {
+    tag: "Growth Systems",
+    color: "var(--brand-green)",
+    client: "Citi Housing Pvt Ltd & UK",
+    logo: logoCitiHousingPk,
+    title: "Citi Housing: Dual-Market Real Estate Lead Pipeline",
+    body: "Architected a dual-market digital acquisition pipeline capturing qualified overseas property buyers across the UK and domestic investors in Pakistan with automated CRM lead distribution.",
+    stats: [
+      { k: "Markets", v: "UK & PK" },
+      { k: "Lead routing", v: "Instant" },
+      { k: "Scale", v: "Enterprise" },
+    ],
+    url: "https://www.citihousing.pk/",
   },
   {
     tag: "Marketing Systems",
-    color: "var(--brand-blue)",
-    title: "Marketing system restructuring",
-    body: "A B2B company lacked consistent leads and visibility. We built structured funnels, applied AI-assisted targeting and set up performance tracking — producing a predictable lead pipeline, higher conversion rates and improved ROI.",
-    stats: [{ k: "Pipeline", v: "Predictable" }, { k: "ROI", v: "Improved" }],
-  },
-  {
-    tag: "Startup Strategy",
     color: "var(--brand-orange)",
-    title: "Startup growth structuring",
-    body: "An early-stage startup had a viable idea but unclear execution. We refined the business model, built a market positioning strategy and implemented founder productivity frameworks — gaining clear direction, faster execution and a stronger market presence.",
-    stats: [{ k: "Direction", v: "Clear" }, { k: "Execution", v: "Faster" }],
-  },
-  {
-    tag: "Revenue",
-    color: "var(--brand-green)",
-    title: "Revenue optimization framework",
-    body: "An established business operated below its potential due to inefficiencies. Through process restructuring, revenue gap analysis and strategic alignment, we improved profitability, operational control and resource efficiency.",
-    stats: [{ k: "Profitability", v: "Improved" }, { k: "Efficiency", v: "↑" }],
+    client: "Elite Horizon Tourism",
+    logo: logoEliteHorizon,
+    title: "Elite Horizon Tourism: High-Intent Travel Capture",
+    body: "Built high-conversion paid search campaigns coupled with rapid WhatsApp intake sequences for luxury travel and visa services, maximizing conversion on competitive high-CPC search terms.",
+    stats: [
+      { k: "Lead conversion", v: "3.4x" },
+      { k: "Response time", v: "<30s" },
+      { k: "Channel", v: "WhatsApp" },
+    ],
+    url: "https://elitehorizontourism.com/",
   },
 ];
 
@@ -218,31 +250,56 @@ function CaseStudiesPage() {
             {cases.map((c) => (
               <StaggerItem
                 key={c.title}
-                className="card-tile p-8 md:p-10 bg-card h-full relative overflow-hidden"
+                className="card-tile p-8 md:p-10 bg-card h-full relative overflow-hidden flex flex-col justify-between"
               >
-                <div
-                  className="absolute -top-12 -right-12 h-44 w-44 rounded-full blur-3xl opacity-20"
-                  style={{ background: c.color }}
-                />
-                <span
-                  className="text-xs font-semibold uppercase tracking-[0.16em]"
-                  style={{ color: c.color }}
-                >
-                  {c.tag}
-                </span>
-                <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold leading-tight">
-                  {c.title}
-                </h3>
-                <p className="mt-4 text-muted-foreground leading-relaxed">{c.body}</p>
-                <div className="mt-6 flex gap-3 flex-wrap">
-                  {c.stats.map((s) => (
-                    <div key={s.k} className="rounded-xl border border-border px-4 py-2">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                        {s.k}
-                      </p>
-                      <p className="font-display font-bold">{s.v}</p>
-                    </div>
-                  ))}
+                <div>
+                  <div
+                    className="absolute -top-12 -right-12 h-44 w-44 rounded-full blur-3xl opacity-20"
+                    style={{ background: c.color }}
+                  />
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      className="text-xs font-semibold uppercase tracking-[0.16em]"
+                      style={{ color: c.color }}
+                    >
+                      {c.tag}
+                    </span>
+                    {c.logo && (
+                      <img
+                        src={c.logo}
+                        alt={c.client}
+                        className="h-9 w-9 rounded-full object-cover border border-border"
+                      />
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold leading-tight text-foreground">
+                    {c.title}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-muted-foreground">{c.client}</p>
+                  <p className="mt-4 text-muted-foreground leading-relaxed text-sm md:text-base">{c.body}</p>
+                </div>
+
+                <div className="mt-6">
+                  <div className="flex gap-2.5 flex-wrap">
+                    {c.stats.map((s) => (
+                      <div key={s.k} className="rounded-xl border border-border px-3.5 py-1.5 bg-muted/30">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                          {s.k}
+                        </p>
+                        <p className="font-display font-bold text-sm text-foreground">{s.v}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {c.url && (
+                    <a
+                      href={c.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Verified Client Website <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               </StaggerItem>
             ))}

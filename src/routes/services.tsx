@@ -68,7 +68,7 @@ const services = [
     tagline: "Strategic guidance for founders and startups.",
     color: "var(--brand-orange)",
     soft: "var(--brand-orange-soft)",
-    to: "/growth-consulting",
+    to: "/entrepreneurship-consulting",
     offer: [
       "Startup launch frameworks for rapid market entry",
       "Business model validation",

@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Clock, CheckCircle2, Linkedin } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import { Reveal } from "@/components/Reveal";
 import CTASection from "@/components/CTASection";
@@ -8,12 +9,18 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import BlogFaqAccordion from "@/components/BlogFaqAccordion";
 import { BlogRichText } from "@/components/BlogRichText";
 import { buildSeoHead, SITE_URL, DEFAULT_OG_IMAGE } from "@/seo/metadata";
+import { injectSeoHead } from "@/seo/head";
+import osamaCeo from "@/assets/Team  Images/Osama CEO.webp";
 
 export const Route = createFileRoute("/blog_/$slug")({
   head: ({ params }) => {
     const post = getBlogPost(params.slug);
     if (!post) {
-      return { title: "Article not found | The Vertex Technologies" };
+      return buildSeoHead({
+        title: "Article not found | The Vertex Technologies",
+        description: "The article you are looking for doesn't exist or may have been moved.",
+        url: `${SITE_URL}/blog`,
+      });
     }
     const url = `${SITE_URL}/blog/${post.slug}`;
     const metaTitle = post.metaTitle ?? post.title;
@@ -34,6 +41,12 @@ export const Route = createFileRoute("/blog_/$slug")({
 function BlogPostPage() {
   const { slug } = Route.useParams();
   const post = getBlogPost(slug);
+
+  useEffect(() => {
+    if (post) {
+      injectSeoHead(`/blog/${post.slug}`);
+    }
+  }, [post]);
 
   if (!post) {
     return (
@@ -106,13 +119,29 @@ function BlogPostPage() {
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80">
               <span className="inline-flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                {formatBlogDate(post.date)}
+                Published {formatBlogDate(post.date)}
               </span>
+              {post.updatedDate && (
+                <span className="inline-flex items-center gap-2 text-[var(--brand-green)]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Reviewed & Updated {formatBlogDate(post.updatedDate)}
+                </span>
+              )}
               <span className="inline-flex items-center gap-2">
                 <Clock className="h-4 w-4" />
                 {post.readTime}
               </span>
-              <span>By {post.author}</span>
+              <span>
+                By{" "}
+                <a
+                  href="https://www.linkedin.com/in/iosamarajput/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-white"
+                >
+                  {post.author}
+                </a>
+              </span>
             </div>
           </div>
         </section>
@@ -222,6 +251,47 @@ function BlogPostPage() {
                     </div>
                   </Reveal>
                 ))}
+              </div>
+
+              {/* AUTHOR CREDIBILITY / E-E-A-T BLOCK */}
+              <div className="mt-12 rounded-3xl border border-border bg-card/60 p-7 md:p-8 backdrop-blur-md">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                  <img
+                    src={osamaCeo}
+                    alt="Osama Mahmood - Founder & CEO"
+                    className="h-20 w-20 shrink-0 rounded-2xl object-cover border-2 border-[var(--brand-red)] shadow-md"
+                  />
+                  <div className="text-center sm:text-left flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-foreground">
+                          Written by {post.author}
+                        </h3>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-red)]">
+                          {post.authorRole ?? "Founder & CEO, The Vertex Technologies"}
+                        </p>
+                      </div>
+                      <a
+                        href="https://www.linkedin.com/in/iosamarajput/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 self-center sm:self-start rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                      >
+                        <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]" /> Connect on LinkedIn
+                      </a>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {post.authorBio ??
+                        "9+ years scaling conversion systems, digital marketing, and custom AI agents across aesthetics clinics, medical practices, and fast-growth businesses."}
+                    </p>
+                    <div className="mt-3 text-xs text-muted-foreground">
+                      <span>Verified for Google 2026 Core Updates</span> •{" "}
+                      <Link to="/about" className="text-[var(--brand-blue)] hover:underline font-medium">
+                        Meet the leadership team →
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {(pageLinks.length > 0 || relatedPosts.length > 0) && (

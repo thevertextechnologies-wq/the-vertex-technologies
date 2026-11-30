@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type ViteDevServer, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
@@ -33,10 +33,10 @@ function createVercelResponse(res: ServerResponse) {
 }
 
 /** Dev-only: run Vercel serverless handlers so forms work on `npm run dev` (port 5173). */
-function vercelApiDevMiddleware() {
+function vercelApiDevMiddleware(): Plugin {
   return {
     name: "vercel-api-dev",
-    configureServer(server) {
+    configureServer(server: ViteDevServer) {
       const env = loadEnv("development", process.cwd(), "");
       for (const [key, value] of Object.entries(env)) {
         if (process.env[key] === undefined) {
@@ -44,7 +44,7 @@ function vercelApiDevMiddleware() {
         }
       }
 
-      server.middlewares.use(async (req, res, next) => {
+      server.middlewares.use(async (req: any, res: any, next: any) => {
         const requestPath = req.url?.split("?")[0];
         if (requestPath !== "/api/send-email") {
           next();
@@ -79,11 +79,11 @@ function vercelApiDevMiddleware() {
   };
 }
 
-function seoDevMiddleware() {
+function seoDevMiddleware(): Plugin {
   return {
     name: "seo-dev-routes",
-    configureServer(server) {
-      server.middlewares.use(async (req, res, next) => {
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(async (req: any, res: any, next: any) => {
         if (!req.url || req.method !== "GET") {
           next();
           return;

@@ -207,9 +207,6 @@ const caseStudyContents = [
   { n: "22", id: "future-roadmap", label: "Future Roadmap" },
   { n: "23", id: "frequently-asked-questions", label: "Frequently Asked Questions" },
   { n: "24", id: "take-the-next-step", label: "Take the Next Step" },
-  { n: "A", id: "appendix-seo-package", label: "Appendix — SEO Package" },
-  { n: "B", id: "appendix-ux-cro", label: "Appendix — UX / CRO Recommendations" },
-  { n: "C", id: "positioning-statement", label: "Positioning Statement" },
 ] as const;
 
 function SectionHeading({
@@ -966,63 +963,6 @@ function RadianceCaseStudyPage() {
                   >
                     Talk to The Vertex Technologies
                   </Link>
-                </div>
-
-                <div>
-                  <SectionHeading id="appendix-seo-package">Appendix — SEO package</SectionHeading>
-                  <div className="mt-5 space-y-3 text-sm text-white/70">
-                    <p>
-                      <span className="font-semibold text-white/85">Primary keyword:</span> AI
-                      receptionist for aesthetic clinics
-                    </p>
-                    <p>
-                      <span className="font-semibold text-white/85">Secondary keywords:</span> AI
-                      voice agent med spa; WhatsApp booking automation; speed to lead med spa; med
-                      spa lead intake automation
-                    </p>
-                    <p>
-                      <span className="font-semibold text-white/85">Schema:</span> Article +
-                      FAQPage + Organization + BreadcrumbList
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <SectionHeading id="appendix-ux-cro">
-                    Appendix — UX / CRO recommendations
-                  </SectionHeading>
-                  <ul className="mt-5 space-y-2 text-sm text-white/70">
-                    {[
-                      "Table of contents with anchor links to each section",
-                      "Before/after comparison block and workflow architecture diagrams",
-                      "Quote blocks for client testimonials",
-                      "Audit CTA repeated mid-page and in the footer",
-                      "Related case studies strip for internal linking",
-                    ].map((item) => (
-                      <li key={item} className="flex gap-3 items-start">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl border-l-4 border-[var(--brand-red)] bg-white/5 p-7">
-                  <SectionHeading
-                    id="positioning-statement"
-                    className="font-display text-xl md:text-2xl font-bold tracking-tight"
-                  >
-                    Positioning statement
-                  </SectionHeading>
-                  <p className="mt-3 leading-relaxed text-white/75">
-                    The story is not “we installed AI and generated extra revenue.” Radiance
-                    Aesthetics Group had a lead-intake process that relied heavily on staff
-                    availability and manual information collection. The AI receptionist was designed
-                    to respond immediately, standardize intake, and help prospects move toward
-                    booking without waiting for a callback. The objective was not to replace the
-                    front desk, but to reduce response delays, improve intake consistency, and let
-                    staff focus on patients already in the clinic.
-                  </p>
                 </div>
               </div>
             </Reveal>

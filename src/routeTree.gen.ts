@@ -15,6 +15,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as MarketingSystemsRouteImport } from './routes/marketing-systems'
 import { Route as GrowthConsultingRouteImport } from './routes/growth-consulting'
+import { Route as EntrepreneurshipConsultingRouteImport } from './routes/entrepreneurship-consulting'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
 import { Route as BookACallRouteImport } from './routes/book-a-call'
@@ -56,6 +57,12 @@ const GrowthConsultingRoute = GrowthConsultingRouteImport.update({
   path: '/growth-consulting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntrepreneurshipConsultingRoute =
+  EntrepreneurshipConsultingRouteImport.update({
+    id: '/entrepreneurship-consulting',
+    path: '/entrepreneurship-consulting',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/book-a-call': typeof BookACallRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
+  '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
@@ -135,6 +143,7 @@ export interface FileRoutesByTo {
   '/book-a-call': typeof BookACallRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
+  '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
@@ -154,6 +163,7 @@ export interface FileRoutesById {
   '/book-a-call': typeof BookACallRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
+  '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/book-a-call'
     | '/case-studies'
     | '/contact'
+    | '/entrepreneurship-consulting'
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/book-a-call'
     | '/case-studies'
     | '/contact'
+    | '/entrepreneurship-consulting'
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
@@ -210,6 +222,7 @@ export interface FileRouteTypes {
     | '/book-a-call'
     | '/case-studies'
     | '/contact'
+    | '/entrepreneurship-consulting'
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
@@ -229,6 +242,7 @@ export interface RootRouteChildren {
   BookACallRoute: typeof BookACallRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
   ContactRoute: typeof ContactRoute
+  EntrepreneurshipConsultingRoute: typeof EntrepreneurshipConsultingRoute
   GrowthConsultingRoute: typeof GrowthConsultingRoute
   MarketingSystemsRoute: typeof MarketingSystemsRoute
   PortfolioRoute: typeof PortfolioRoute
@@ -282,6 +296,13 @@ declare module '@tanstack/react-router' {
       path: '/growth-consulting'
       fullPath: '/growth-consulting'
       preLoaderRoute: typeof GrowthConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrepreneurship-consulting': {
+      id: '/entrepreneurship-consulting'
+      path: '/entrepreneurship-consulting'
+      fullPath: '/entrepreneurship-consulting'
+      preLoaderRoute: typeof EntrepreneurshipConsultingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -365,6 +386,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookACallRoute: BookACallRoute,
   CaseStudiesRoute: CaseStudiesRoute,
   ContactRoute: ContactRoute,
+  EntrepreneurshipConsultingRoute: EntrepreneurshipConsultingRoute,
   GrowthConsultingRoute: GrowthConsultingRoute,
   MarketingSystemsRoute: MarketingSystemsRoute,
   PortfolioRoute: PortfolioRoute,

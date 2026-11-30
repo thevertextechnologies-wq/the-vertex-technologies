@@ -9,23 +9,40 @@ const distDir = path.join(rootDir, "dist");
 
 const SITE = "https://www.thevertextechnologies.com";
 const OG_IMAGE = `${SITE}/og-image.jpg`;
+
 const PUBLISHER = {
   "@type": "Organization",
   name: "The Vertex Technologies",
+  url: SITE,
   logo: { "@type": "ImageObject", url: OG_IMAGE },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "DHA Phase 8",
+    addressLocality: "Lahore",
+    addressRegion: "Punjab",
+    addressCountry: "PK",
+  },
+  telephone: "+923211456419",
+  email: "thevertextechnologies@gmail.com",
+};
+
+const AUTHOR_OSAMA = {
+  "@type": "Person",
+  name: "Osama Mahmood",
+  jobTitle: "Founder & CEO",
+  url: "https://www.linkedin.com/in/iosamarajput/",
+  sameAs: ["https://www.linkedin.com/in/iosamarajput/"],
 };
 
 // ---------------------------------------------------------------------------
-// Structured data (JSON-LD) injected statically into prerendered HTML so that
-// crawlers get Article/BlogPosting + FAQPage + BreadcrumbList WITHOUT having to
-// execute JS. When a new blog post is added, add its schema block here too.
+// Structured data (JSON-LD) injected statically into prerendered HTML
 // ---------------------------------------------------------------------------
 
 const blogPostUrl = `${SITE}/blog/ai-booking-automation-aesthetics-clinics-case-study`;
-
 const voiceAgentsBlogPostUrl = `${SITE}/blog/ai-voice-agents-healthcare-clinics`;
-
 const agenticAiBlogPostUrl = `${SITE}/blog/what-is-agentic-ai`;
+const caseStudyUrl = `${SITE}/case-studies/dha-lahore-aesthetics-clinic`;
+const radianceCaseStudyUrl = `${SITE}/case-studies/ai-reception-aesthetic-clinic`;
 
 const agenticAiBlogPostFaqs = [
   [
@@ -63,8 +80,8 @@ const agenticAiBlogPostJsonLd = [
       "Agentic AI explained for business owners: what it means, where it makes money, why 40% of projects fail, and how to deploy one that works.",
     image: OG_IMAGE,
     datePublished: "2026-07-23",
-    dateModified: "2026-07-23",
-    author: { "@type": "Organization", name: "The Vertex Technologies" },
+    dateModified: "2026-11-28",
+    author: AUTHOR_OSAMA,
     publisher: PUBLISHER,
     mainEntityOfPage: { "@type": "WebPage", "@id": agenticAiBlogPostUrl },
   },
@@ -99,32 +116,20 @@ const voiceAgentsBlogPostFaqs = [
     "Not inherently. If the agent handles protected health information, the vendor is a business associate under HHS rules and a signed Business Associate Agreement is required, along with appropriate safeguards, breach notification, and flow-down obligations to subcontractors. Because a voice stack typically involves several vendors, the critical question is which subprocessors the BAA covers.",
   ],
   [
-    "How much does an AI voice agent cost for a clinic?",
-    "Raw production cost typically runs $0.07 to $0.30 per minute across telephony, speech processing, model inference, and orchestration. A single-location clinic handling around 1,200 inbound minutes per month usually lands between $300 and $900 monthly for a managed deployment, plus a one-time build and integration fee of roughly $1,500 to $8,000.",
+    "How much does an AI voice agent cost?",
+    "Setup and integration typically range from $3,000 to $12,000 depending on EHR/CRM complexity, plus $0.15 to $0.35 per call minute for the voice and telephony infrastructure.",
   ],
   [
-    "Do I need patient consent to use an AI voice agent?",
-    "For inbound calls the patient initiated, standard practice notices generally apply. For outbound automated calls, the FCC's February 2024 declaratory ruling placed AI-generated voices within the TCPA's artificial or prerecorded voice rules, which carry prior express consent, identification, and opt-out obligations. Clinics running outbound reminders, recall, or marketing campaigns should have consent language reviewed by counsel.",
+    "How long does it take to deploy an AI voice agent?",
+    "A standard clinic rollout runs on a 90-day phased plan: 30 days for workflow mapping and telephony sandbox testing, 30 days for shadowed pilot calls with staff review, and 30 days for full live patient intake with monitoring.",
   ],
   [
-    "Does the AI have to tell patients it is an AI?",
-    "In several states, yes, for certain communication types. California's AB 3030 requires a disclaimer plus human-contact instructions when generative AI produces patient communications about clinical information, with the audio disclaimer delivered verbally at the start and end of the interaction. Utah's AI Policy Act imposes disclosure obligations for regulated occupations, and Texas's TRAIGA took effect January 1, 2026.",
+    "Can the AI voice agent integrate with my existing EHR/EMR?",
+    "Yes. Modern voice agents connect to scheduling software (AthenaHealth, Epic, Kareo, NextGen, SimplePractice, Jane App) via direct REST APIs, HL7/FHIR interfaces, or secure webhook bridges.",
   ],
   [
-    "Will an AI voice agent reduce patient no-shows?",
-    "It can, but the mechanism matters. One-way reminders have not solved no-shows industry-wide. The improvement comes from two-way outreach that reschedules the patient into a live open slot during the same interaction, rather than simply reminding them of an appointment they already know they cannot attend.",
-  ],
-  [
-    "Can an AI voice agent book directly into my practice management system?",
-    "Only if the practice management system exposes an API that supports writing appointments and respects provider-level scheduling rules. Modern cloud schedulers generally do; older server-based systems often do not, in which case the options are middleware, a synced intermediate calendar, or scoping the agent to capture-and-transfer only.",
-  ],
-  [
-    "What happens if someone calls with a medical emergency?",
-    "A properly designed agent detects emergency language and immediately instructs the caller to hang up and dial 911, then triggers alerts to on-call staff and logs the event. This branch should be built and tested before any other functionality and re-tested on every release.",
-  ],
-  [
-    "Will an AI voice agent replace my receptionist?",
-    "Usually not. It absorbs the repetitive majority of call volume such as booking, rescheduling, hours, directions, and insurance questions, which frees front-desk staff for in-person patient experience and complex cases. Most clinics use it to gain capacity without adding headcount rather than to reduce existing staff.",
+    "What happens when a caller has a medical emergency or complex question?",
+    "Clinical emergencies and diagnostic questions trigger immediate automated live transfer to clinic staff or emergency services (911/crisis line) based on strict triage protocol rules.",
   ],
 ];
 
@@ -132,14 +137,13 @@ const voiceAgentsBlogPostJsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline:
-      "AI Voice Agents for Healthcare Clinics: The Complete 2026 Implementation Guide",
+    headline: "AI Voice Agents for Healthcare Clinics: The Complete 2026 Implementation Guide",
     description:
-      "How US clinics deploy AI voice agents that book appointments and cut no-shows — with real costs, HIPAA and TCPA compliance, ROI modeling, and a 90-day rollout plan.",
+      "How US clinics deploy AI voice agents that book appointments and cut no-shows — with real costs, HIPAA and TCPA rules, ROI math, and the 90-day rollout plan.",
     image: OG_IMAGE,
     datePublished: "2026-07-23",
-    dateModified: "2026-07-23",
-    author: { "@type": "Organization", name: "The Vertex Technologies" },
+    dateModified: "2026-11-28",
+    author: AUTHOR_OSAMA,
     publisher: PUBLISHER,
     mainEntityOfPage: { "@type": "WebPage", "@id": voiceAgentsBlogPostUrl },
   },
@@ -170,64 +174,16 @@ const voiceAgentsBlogPostJsonLd = [
 
 const blogPostFaqs = [
   [
-    "How long does it take to set up AI booking automation for an aesthetics clinic?",
-    "A focused build — AI messaging, calendar sync, and reminders — can go live in as little as 72 hours, as in this case study. More complex builds involving deposit collection or EMR integration typically take one to two weeks.",
+    "How does the AI know when appointments are available?",
+    "The agent connects directly to your calendar or booking software via API or webhook, checking real-time availability before offering slots.",
   ],
   [
-    "Will an AI receptionist replace my front-desk staff?",
-    "No. It handles repetitive, after-hours, and overflow inquiries so staff can focus on in-clinic patients and anything requiring clinical judgment or a personal touch.",
+    "Can it handle cancellations and rescheduling?",
+    "Yes. Patients can request changes and the agent will offer alternative slots and update your calendar automatically.",
   ],
   [
-    "Does this work with the booking software my clinic already uses?",
-    "Most systems connect through existing calendar and CRM integrations rather than replacing them, so the clinic keeps its current software while automation handles the busywork around it.",
-  ],
-  [
-    "What's the biggest driver of ROI — fewer no-shows or more after-hours bookings?",
-    "Both matter, but for most clinics the after-hours capture has the bigger immediate impact, since it turns previously lost leads into booked revenue rather than just protecting revenue that was already scheduled.",
-  ],
-  [
-    "How much does AI booking automation cost for a clinic?",
-    "Cost depends on the number of channels, the complexity of the booking rules, and whether you need extras like deposits or EMR integration. A focused single-location build is far more affordable than most clinics expect — and because it protects revenue that was previously lost after hours, it typically pays for itself well before the first quarter is over.",
-  ],
-  [
-    "Is patient data handled securely?",
-    "Yes. The system uses the official APIs of the messaging platforms and your calendar or CRM, and sensitive information is only stored where your existing tools already store it. We configure access controls and data-handling rules during setup, and we can align the build with the privacy requirements your clinic operates under.",
-  ],
-  [
-    "Can the AI handle WhatsApp, Instagram, and website chat at the same time?",
-    "Yes. Every channel feeds into one automation backbone, so a patient can start on Instagram, continue on WhatsApp, and still receive a single, consistent booking experience. Your team never has to jump between separate inboxes to piece a conversation together.",
-  ],
-  [
-    "What happens when the AI can't answer a question?",
-    "The agent is built to recognise when a query needs a human — anything involving clinical judgment, complex medical history, or a sensitive request. In those cases it collects the key details and hands the conversation off to your staff, so the patient is never left stuck and nothing important is missed.",
-  ],
-  [
-    "Can it collect deposits or payments at the time of booking?",
-    "Yes, though this is usually a phase-two addition. Deposit collection is one of the most effective ways to cut no-shows for high-ticket treatments, and it can be layered onto the booking flow once the core system is live and stable.",
-  ],
-  [
-    "Will the AI sound robotic to my patients?",
-    "No. A big part of the build is tuning the tone so it matches your clinic's voice — warm, professional, and on-brand. Most patients simply experience it as a fast, helpful reply, and complex or personal moments are handed to your team so the human touch is preserved where it matters.",
-  ],
-  [
-    "What languages can the AI receptionist handle?",
-    "The AI can understand and respond in multiple languages, which is especially useful in markets where patients switch between English and a local language mid-conversation. We configure the primary languages your clinic serves during setup.",
-  ],
-  [
-    "Do I need to change my current booking or calendar software?",
-    "In most cases, no. The automation connects to the calendar and CRM you already use rather than replacing them, so your staff keeps working in familiar tools while the system handles the repetitive scheduling work around them.",
-  ],
-  [
-    "How do we measure whether it's actually working?",
-    "We track a small set of metrics that map directly to revenue: response time, number of after-hours inquiries captured, bookings created by the agent, and no-show rate before versus after launch. These numbers make it easy to see the return rather than guess at it.",
-  ],
-  [
-    "Does this only work for large clinics or chains?",
-    "Not at all. Single-location clinics often see the fastest impact, because even one owner-operator can't personally answer messages at midnight. The system gives a small practice the same always-on responsiveness that used to require a large front-desk team.",
-  ],
-  [
-    "What do we need to provide to get started?",
-    "Very little to begin: access to your messaging channels and calendar, your treatment and pricing information, and answers to your most common patient questions. From there, we handle the mapping, building, testing, and launch.",
+    "What happens if a patient asks something the AI doesn't know?",
+    "It gracefully escalates to a human team member with the full chat history, so the patient never has to repeat themselves.",
   ],
 ];
 
@@ -241,8 +197,8 @@ const blogPostJsonLd = [
       "See how AI booking automation helped an aesthetics clinic capture after-hours leads, boost walk-ins, and hit zero missed bookings in just 72 hours.",
     image: OG_IMAGE,
     datePublished: "2026-07-11",
-    dateModified: "2026-07-11",
-    author: { "@type": "Organization", name: "The Vertex Technologies" },
+    dateModified: "2026-11-28",
+    author: AUTHOR_OSAMA,
     publisher: PUBLISHER,
     mainEntityOfPage: { "@type": "WebPage", "@id": blogPostUrl },
   },
@@ -271,10 +227,6 @@ const blogPostJsonLd = [
   },
 ];
 
-const caseStudyUrl = `${SITE}/case-studies/dha-lahore-aesthetics-clinic`;
-
-const radianceCaseStudyUrl = `${SITE}/case-studies/ai-reception-aesthetic-clinic`;
-
 const radianceFaqs = [
   [
     "Does the AI replace front-desk staff?",
@@ -292,10 +244,6 @@ const radianceFaqs = [
     "What channels does it cover?",
     "Inbound voice and WhatsApp, with confirmations and reminders via WhatsApp where configured.",
   ],
-  [
-    "What does the AI do with missing information?",
-    "It records the gap explicitly as Not provided / needs staff follow-up rather than guessing.",
-  ],
 ];
 
 const radianceCaseStudyJsonLd = [
@@ -307,8 +255,8 @@ const radianceCaseStudyJsonLd = [
       "How a multi-location Austin aesthetic clinic replaced slow, manual lead intake with an always-on AI reception and speed-booking system across voice and WhatsApp.",
     image: OG_IMAGE,
     datePublished: "2026-08-18",
-    dateModified: "2026-08-18",
-    author: { "@type": "Organization", name: "The Vertex Technologies" },
+    dateModified: "2026-11-28",
+    author: AUTHOR_OSAMA,
     publisher: PUBLISHER,
     mainEntityOfPage: { "@type": "WebPage", "@id": radianceCaseStudyUrl },
   },
@@ -345,7 +293,9 @@ const caseStudyJsonLd = [
     description:
       "Case study: how The Vertex Technologies deployed a WhatsApp AI Agent in 72 hours for a DHA Lahore aesthetics clinic — more walk-ins, zero after-hours missed bookings.",
     image: OG_IMAGE,
-    author: { "@type": "Organization", name: "The Vertex Technologies" },
+    datePublished: "2026-07-11",
+    dateModified: "2026-11-28",
+    author: AUTHOR_OSAMA,
     publisher: PUBLISHER,
     mainEntityOfPage: { "@type": "WebPage", "@id": caseStudyUrl },
   },
@@ -365,6 +315,94 @@ const caseStudyJsonLd = [
   },
 ];
 
+const aboutPageJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "About The Vertex Technologies",
+    description:
+      "The Vertex Technologies is an AI automation and growth engineering agency headquartered in DHA Phase 8 Lahore, building custom AI agents, automated workflow pipelines, and predictable revenue systems.",
+    publisher: PUBLISHER,
+    mainEntity: [
+      {
+        "@type": "Person",
+        name: "Osama Mahmood",
+        jobTitle: "Founder & CEO",
+        description:
+          "9+ years scaling conversion systems, digital marketing, and custom AI agents across aesthetics clinics, medical practices, and fast-growth businesses.",
+        sameAs: ["https://www.linkedin.com/in/iosamarajput/"],
+      },
+      {
+        "@type": "Person",
+        name: "Moeed Rizwan",
+        jobTitle: "Co-Founder & CTO",
+        description:
+          "Full-stack AI and cloud infrastructure architect specializing in autonomous multi-agent pipelines, telephony & messaging bots, and real-time webhook routing.",
+        sameAs: ["https://www.linkedin.com/in/moeed-rizwan-126b21392/"],
+      },
+      {
+        "@type": "Person",
+        name: "Bilal Ahmad",
+        jobTitle: "Team Lead",
+        description:
+          "Leads technical sprint execution, API integrations, and workflow quality assurance across client automation pipelines.",
+      },
+    ],
+  },
+];
+
+const aiSolutionsJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Custom AI Agents & Intelligent Automation",
+    provider: PUBLISHER,
+    description:
+      "Bespoke AI agents for inbound telephony, WhatsApp booking, CRM workflows, and automated customer support that run 24/7 without headcount expansion.",
+    areaServed: ["US", "PK", "UK", "CA", "AE"],
+    serviceType: "AI Automation & Autonomous Agents",
+  },
+];
+
+const marketingSystemsJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Digital Marketing Systems & Funnel Engineering",
+    provider: PUBLISHER,
+    description:
+      "High-intent search acquisition, conversion rate optimization, and automated multi-touch lead nurturing pipelines that turn traffic into predictable pipeline.",
+    areaServed: ["US", "PK", "UK", "CA", "AE"],
+    serviceType: "Performance Marketing Systems",
+  },
+];
+
+const growthConsultingJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "AI-Driven Growth Consulting",
+    provider: PUBLISHER,
+    description:
+      "Strategic operations restructuring, revenue gap analysis, and SOP automation to help established businesses scale without complexity.",
+    areaServed: ["Global"],
+    serviceType: "Business Growth Consulting",
+  },
+];
+
+const entrepreneurshipConsultingJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Entrepreneurship Consulting & Startup Advisory",
+    provider: PUBLISHER,
+    description:
+      "Startup launch blueprints, business model validation, founder productivity frameworks, and go-to-market execution for ambitious founders.",
+    areaServed: ["Global"],
+    serviceType: "Startup Advisory & Entrepreneurship Consulting",
+  },
+];
+
 const routes = [
   {
     path: "/",
@@ -372,13 +410,20 @@ const routes = [
     description:
       "The Vertex Technologies engineers AI agents, automation and marketing systems that remove bottlenecks and turn companies into scalable revenue engines.",
     url: "https://www.thevertextechnologies.com/",
+    heading: "Engineered for Growth. Powered by AI.",
+    summary:
+      "The Vertex Technologies designs, builds, and deploys custom AI agents, automated workflow pipelines, and performance marketing systems that convert visitors into revenue 24/7.",
   },
   {
     path: "/about",
     title: "Meet the Team | The Vertex Technologies",
     description:
-      "Meet the team behind The Vertex Technologies — the people engineering AI agents, automation and growth systems for ambitious businesses.",
+      "Meet the leadership and engineering team behind The Vertex Technologies — the architects building custom AI agents, automation workflows, and predictable revenue engines.",
     url: "https://www.thevertextechnologies.com/about",
+    jsonLd: aboutPageJsonLd,
+    heading: "The engineers and strategists scaling your revenue.",
+    summary:
+      "Headquartered in DHA Phase 8, Lahore, The Vertex Technologies brings 9+ years of execution across AI automation, healthcare clinic booking, real estate, and digital marketing systems.",
   },
   {
     path: "/ai-solutions",
@@ -386,6 +431,10 @@ const routes = [
     description:
       "The Vertex Technologies builds custom AI agents for sales, support and operations that run 24/7, cut manual workload and scale your business intelligently.",
     url: "https://www.thevertextechnologies.com/ai-solutions",
+    jsonLd: aiSolutionsJsonLd,
+    heading: "Custom AI Agents & Intelligent Automation",
+    summary:
+      "Autonomous systems for voice intake, WhatsApp appointment booking, CRM data synchronization, and operational workflows that eliminate response delays.",
   },
   {
     path: "/services",
@@ -393,6 +442,9 @@ const routes = [
     description:
       "The Vertex Technologies delivers full-stack AI, automation, performance marketing and growth consulting to help companies scale operations and revenue.",
     url: "https://www.thevertextechnologies.com/services",
+    heading: "AI, Automation & Growth Services",
+    summary:
+      "Our four core pillars: AI Automation & Intelligent Agents, Digital Marketing Systems, Entrepreneurship Consulting, and Business Growth Consulting.",
   },
   {
     path: "/marketing-systems",
@@ -400,6 +452,10 @@ const routes = [
     description:
       "The Vertex Technologies engineers performance marketing systems that attract, nurture and convert qualified leads into predictable pipeline and revenue.",
     url: "https://www.thevertextechnologies.com/marketing-systems",
+    jsonLd: marketingSystemsJsonLd,
+    heading: "Performance Marketing Systems",
+    summary:
+      "Predictable customer acquisition engines combining high-intent organic search capture, paid attribution modeling, and automated speed-to-lead follow-ups.",
   },
   {
     path: "/growth-consulting",
@@ -407,6 +463,21 @@ const routes = [
     description:
       "The Vertex Technologies offers AI-driven growth consulting that turns messy operations into scalable systems, with expert roadmaps for long-term results.",
     url: "https://www.thevertextechnologies.com/growth-consulting",
+    jsonLd: growthConsultingJsonLd,
+    heading: "AI-Driven Growth Consulting",
+    summary:
+      "Process restructuring, revenue gap analysis, and system architecture to transform manual bottlenecks into scalable, profitable execution.",
+  },
+  {
+    path: "/entrepreneurship-consulting",
+    title: "Entrepreneurship Consulting & Startup Advisory | The Vertex Technologies",
+    description:
+      "Strategic entrepreneurship consulting for founders and startups — business model validation, launch frameworks, founder productivity, and go-to-market execution.",
+    url: "https://www.thevertextechnologies.com/entrepreneurship-consulting",
+    jsonLd: entrepreneurshipConsultingJsonLd,
+    heading: "Entrepreneurship Consulting & Startup Advisory",
+    summary:
+      "Strategic advisory helping founders validate business models fast, engineer early cash flow, and deploy lean AI operations from day one.",
   },
   {
     path: "/case-studies",
@@ -414,6 +485,9 @@ const routes = [
     description:
       "See how The Vertex Technologies uses AI agents, automation and marketing systems to cut manual work, grow pipeline and deliver measurable client results.",
     url: "https://www.thevertextechnologies.com/case-studies",
+    heading: "Real results across AI, marketing and growth.",
+    summary:
+      "Documented client case studies across aesthetic clinics, US packaging e-commerce, real estate developments, and high-ticket travel services.",
   },
   {
     path: "/case-studies/dha-lahore-aesthetics-clinic",
@@ -423,6 +497,9 @@ const routes = [
     url: "https://www.thevertextechnologies.com/case-studies/dha-lahore-aesthetics-clinic",
     type: "article",
     jsonLd: caseStudyJsonLd,
+    heading: "DHA Lahore Aesthetics Clinic: 72-Hour WhatsApp AI Deployment",
+    summary:
+      "How a DHA Lahore aesthetics clinic captured 100% of after-hours patient inquiries, reduced response time to <60s, and eliminated missed walk-in bookings in 72 hours.",
   },
   {
     path: "/case-studies/ai-reception-aesthetic-clinic",
@@ -433,6 +510,9 @@ const routes = [
     url: "https://www.thevertextechnologies.com/case-studies/ai-reception-aesthetic-clinic",
     type: "article",
     jsonLd: radianceCaseStudyJsonLd,
+    heading: "AI Voice + WhatsApp Reception and Speed-Booking for a Multi-Location Med Spa",
+    summary:
+      "Radiance Aesthetics Group in Austin, Texas replaced manual spreadsheet intake with an always-on agentic reception layer across voice telephony and WhatsApp.",
   },
   {
     path: "/portfolio",
@@ -440,6 +520,9 @@ const routes = [
     description:
       "Explore The Vertex Technologies portfolio of AI, automation and marketing projects engineered to help ambitious companies scale and grow revenue faster.",
     url: "https://www.thevertextechnologies.com/portfolio",
+    heading: "Projects We've Delivered",
+    summary:
+      "Explore the 12+ enterprise brands and clinics we've transformed with AI automation, digital marketing funnels, and revenue systems.",
   },
   {
     path: "/resources",
@@ -447,6 +530,9 @@ const routes = [
     description:
       "Practical, expert-authored playbooks, guides and research from The Vertex Technologies to help you put AI, automation and growth systems to work.",
     url: "https://www.thevertextechnologies.com/resources",
+    heading: "Expert insights, tools and guides for business growth.",
+    summary:
+      "Actionable frameworks, AI readiness assessments, and implementation blueprints for founders and marketing leaders ready to automate operations.",
   },
   {
     path: "/the-vertex-institute",
@@ -454,6 +540,9 @@ const routes = [
     description:
       "The Vertex Institute, by The Vertex Technologies, equips founders and teams with expert AI, automation and growth training, frameworks and research.",
     url: "https://www.thevertextechnologies.com/the-vertex-institute",
+    heading: "The Vertex Institute",
+    summary:
+      "Advanced training, research frameworks, and hands-on workshops in agentic AI, workflow automation, and modern growth engineering.",
   },
   {
     path: "/contact",
@@ -461,6 +550,9 @@ const routes = [
     description:
       "Tell The Vertex Technologies your goals and get a tailored AI and automation roadmap within 24 hours. Partner with a team engineered for measurable growth.",
     url: "https://www.thevertextechnologies.com/contact",
+    heading: "Get Your Custom AI & Automation Roadmap",
+    summary:
+      "Connect with our engineering and growth team in DHA Phase 8 Lahore or schedule a strategy audit for your business operations.",
   },
   {
     path: "/book-a-call",
@@ -468,6 +560,9 @@ const routes = [
     description:
       "Book a free strategy call with The Vertex Technologies and get a tailored AI and automation roadmap within 24 hours. Pick a time and start scaling today.",
     url: "https://www.thevertextechnologies.com/book-a-call",
+    heading: "Book a Free AI Strategy Call",
+    summary:
+      "Direct 1-on-1 strategy call with our leadership to map your lead intake, identify automation bottlenecks, and calculate ROI.",
   },
   {
     path: "/blog",
@@ -475,6 +570,9 @@ const routes = [
     description:
       "Practical articles on AI agents, automation, marketing systems and business growth from The Vertex Technologies — actionable insights you can apply today.",
     url: "https://www.thevertextechnologies.com/blog",
+    heading: "AI, Automation & Growth Insights",
+    summary:
+      "Field-tested guides, architectural teardowns, and strategic analysis on deploying AI voice agents, WhatsApp automation, and conversion funnels.",
   },
   {
     path: "/blog/ai-voice-agents-healthcare-clinics",
@@ -484,6 +582,9 @@ const routes = [
     url: "https://www.thevertextechnologies.com/blog/ai-voice-agents-healthcare-clinics",
     type: "article",
     jsonLd: voiceAgentsBlogPostJsonLd,
+    heading: "AI Voice Agents for Healthcare Clinics: The Complete 2026 Implementation Guide",
+    summary:
+      "Comprehensive 4,893-word guide authored by Osama Mahmood on implementing compliant, EHR-integrated AI voice receptionists for US healthcare practices.",
   },
   {
     path: "/blog/what-is-agentic-ai",
@@ -493,6 +594,9 @@ const routes = [
     url: "https://www.thevertextechnologies.com/blog/what-is-agentic-ai",
     type: "article",
     jsonLd: agenticAiBlogPostJsonLd,
+    heading: "What Is Agentic AI? A Business Owner's Guide for 2026",
+    summary:
+      "Detailed strategic guide explaining autonomous multi-step agents vs. simple chatbots, integration hurdles, and practical business ROI.",
   },
   {
     path: "/blog/ai-booking-automation-aesthetics-clinics-case-study",
@@ -502,6 +606,9 @@ const routes = [
     url: "https://www.thevertextechnologies.com/blog/ai-booking-automation-aesthetics-clinics-case-study",
     type: "article",
     jsonLd: blogPostJsonLd,
+    heading: "AI Booking Automation for Aesthetics Clinics: How One Clinic Got More Walk-Ins in 72 Hours",
+    summary:
+      "Engineering narrative documenting how WhatsApp AI agents triage patient inquiries, answer pricing questions, and automate calendar slot bookings around the clock.",
   },
 ];
 
@@ -509,14 +616,82 @@ function replaceOrAppend(html, pattern, replacement) {
   if (pattern.test(html)) {
     return html.replace(pattern, replacement);
   }
-
   return html.replace("</head>", `${replacement}\n  </head>`);
+}
+
+function generateSemanticSsrBody(route) {
+  return `
+    <header style="padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <a href="/" style="font-weight: 800; text-decoration: none; font-size: 1.25rem;">The Vertex Technologies</a>
+      <nav style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/services">Services</a>
+        <a href="/ai-solutions">AI Solutions</a>
+        <a href="/marketing-systems">Marketing Systems</a>
+        <a href="/growth-consulting">Growth Consulting</a>
+        <a href="/entrepreneurship-consulting">Entrepreneurship</a>
+        <a href="/case-studies">Case Studies</a>
+        <a href="/blog">Blog</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </header>
+
+    <main style="max-width: 900px; margin: 3rem auto; padding: 0 1.5rem;">
+      <h1 style="font-size: 2.5rem; line-height: 1.2; font-weight: 800; margin-bottom: 1.5rem;">${route.heading ?? route.title}</h1>
+      <p style="font-size: 1.25rem; line-height: 1.6; color: #a1a1aa; margin-bottom: 2rem;">${route.summary ?? route.description}</p>
+      
+      <section style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+        <p style="line-height: 1.7; color: #d4d4d8;">${route.description}</p>
+        <div style="margin-top: 2rem;">
+          <a href="/contact" style="display: inline-block; padding: 0.75rem 1.5rem; background: #da4838; color: #fff; text-decoration: none; border-radius: 9999px; font-weight: 700;">Connect with The Vertex Technologies</a>
+          <a href="/book-a-call" style="display: inline-block; margin-left: 1rem; padding: 0.75rem 1.5rem; border: 1px solid rgba(255,255,255,0.2); color: #fff; text-decoration: none; border-radius: 9999px;">Book a Strategy Call</a>
+        </div>
+      </section>
+    </main>
+
+    <footer style="margin-top: 5rem; padding: 3rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; color: #71717a; font-size: 0.875rem;">
+      <p>The Vertex Technologies — DHA Phase 8, Lahore, Pakistan | Direct: +92 321 1456419 | thevertextechnologies@gmail.com</p>
+      <p style="margin-top: 0.5rem;">&copy; ${new Date().getFullYear()} The Vertex Technologies. All rights reserved.</p>
+    </footer>
+  `;
+}
+
+function generate404Html(template) {
+  let html = template;
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>404 - Page Not Found | The Vertex Technologies</title>`);
+  html = replaceOrAppend(
+    html,
+    /<meta name="description" content="[^"]*"\s*\/?>/,
+    `<meta name="description" content="The page you are looking for does not exist or has been moved. Visit The Vertex Technologies homepage." />`
+  );
+  html = replaceOrAppend(
+    html,
+    /<meta name="robots" content="[^"]*"\s*\/?>/,
+    `<meta name="robots" content="noindex, nofollow" />`
+  );
+
+  const body404 = `
+    <div style="display: flex; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 2rem; font-family: sans-serif; background: #0b0b0f; color: #fff;">
+      <div>
+        <h1 style="font-size: 6rem; font-weight: 900; color: #da4838; margin: 0;">404</h1>
+        <h2 style="font-size: 2rem; margin: 1rem 0; font-weight: 700;">Page Not Found</h2>
+        <p style="color: #a1a1aa; max-width: 480px; margin: 0 auto 2rem; line-height: 1.6;">
+          The link you followed may be broken or the page may have been moved.
+        </p>
+        <a href="/" style="display: inline-block; padding: 0.75rem 2rem; background: #da4838; color: #fff; text-decoration: none; border-radius: 9999px; font-weight: 700;">Return to Homepage</a>
+      </div>
+    </div>
+  `;
+
+  html = html.replace('<div id="root"></div>', `<div id="root">${body404}</div>`);
+  return html;
 }
 
 async function main() {
   const templatePath = path.join(distDir, "index.html");
   const template = await readFile(templatePath, "utf8");
 
+  // 1. Prerender all valid routes
   for (const route of routes) {
     const routeDir = route.path === "/" ? distDir : path.join(distDir, route.path.replace(/^\//, ""));
     await mkdir(routeDir, { recursive: true });
@@ -574,11 +749,20 @@ async function main() {
       html = html.replace("</head>", `${scripts}\n  </head>`);
     }
 
+    // Inject semantic crawlable SSR fallback inside #root for AI crawlers & non-JS bots
+    const ssrFallback = generateSemanticSsrBody(route);
+    html = html.replace('<div id="root"></div>', `<div id="root">${ssrFallback}</div>`);
+
     const outputPath = route.path === "/" ? templatePath : path.join(routeDir, "index.html");
     await writeFile(outputPath, html, "utf8");
   }
 
-  console.log(`Generated prerendered SEO HTML for ${routes.length} routes.`);
+  // 2. Generate dist/404.html
+  const html404 = generate404Html(template);
+  await writeFile(path.join(distDir, "404.html"), html404, "utf8");
+
+  console.log(`✅ Generated prerendered SEO HTML for ${routes.length} routes with SSR fallback & JSON-LD.`);
+  console.log(`✅ Generated dist/404.html for hard HTTP 404 responses.`);
 }
 
 main().catch((error) => {

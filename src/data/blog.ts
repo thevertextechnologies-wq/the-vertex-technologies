@@ -29,8 +29,11 @@ export type BlogPost = {
   excerpt: string;
   category: string;
   date: string;
+  updatedDate?: string;
   readTime: string;
   author: string;
+  authorRole?: string;
+  authorBio?: string;
   image: string;
   imageAlt?: string;
   metaTitle?: string;
@@ -50,8 +53,11 @@ export const blogPosts: BlogPost[] = [
       "How US clinics deploy AI voice agents that book appointments and cut no-shows — with real costs, HIPAA and TCPA rules, ROI math, and the 90-day rollout plan.",
     category: "AI Voice Agents",
     date: "2026-07-23",
+    updatedDate: "2026-11-28",
     readTime: "42 min read",
-    author: "The Vertex Technologies",
+    author: "Osama Mahmood",
+    authorRole: "Founder & CEO, The Vertex Technologies",
+    authorBio: "9+ years scaling conversion systems, digital marketing, and custom AI agents across aesthetics clinics, medical practices, and fast-growth businesses.",
     image: blogVoiceFeatured,
     imageAlt:
       "Clinic front desk staff reviewing an AI voice agent call dashboard showing booked appointments and escalations",
@@ -84,8 +90,11 @@ export const blogPosts: BlogPost[] = [
       "Agentic AI explained for business owners: what \"agentic\" really means, where it makes money, why 40% of projects fail, and how to deploy one that works.",
     category: "AI Automation",
     date: "2026-07-23",
+    updatedDate: "2026-11-28",
     readTime: "28 min read",
-    author: "The Vertex Technologies",
+    author: "Osama Mahmood",
+    authorRole: "Founder & CEO, The Vertex Technologies",
+    authorBio: "9+ years scaling conversion systems, digital marketing, and custom AI agents across aesthetics clinics, medical practices, and fast-growth businesses.",
     image: blogAgenticFeatured,
     imageAlt:
       "Diagram-style illustration contrasting a chatbot that answers with an AI agent that completes a multi-step business task",
@@ -112,8 +121,11 @@ export const blogPosts: BlogPost[] = [
       "See how AI booking automation helped an aesthetics clinic capture after-hours leads, boost walk-ins, and hit zero missed bookings in just 72 hours.",
     category: "AI Automation",
     date: "2026-07-11",
+    updatedDate: "2026-11-28",
     readTime: "13 min read",
-    author: "The Vertex Technologies",
+    author: "Osama Mahmood",
+    authorRole: "Founder & CEO, The Vertex Technologies",
+    authorBio: "9+ years scaling conversion systems, digital marketing, and custom AI agents across aesthetics clinics, medical practices, and fast-growth businesses.",
     image: blogBookingFeatured,
     imageAlt: "AI booking automation for aesthetics clinics",
     metaTitle: "AI Booking Automation for Aesthetics Clinics",

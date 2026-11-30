@@ -106,6 +106,12 @@ export const ROUTE_META: Record<string, SeoMeta> = {
       "The Vertex Technologies offers AI-driven growth consulting that turns messy operations into scalable systems, with expert roadmaps for long-term results.",
     url: `${SITE_URL}/growth-consulting`,
   },
+  "/entrepreneurship-consulting": {
+    title: "Entrepreneurship Consulting & Startup Advisory | The Vertex Technologies",
+    description:
+      "Strategic entrepreneurship consulting for founders and startups — business model validation, launch frameworks, founder productivity, and go-to-market execution.",
+    url: `${SITE_URL}/entrepreneurship-consulting`,
+  },
   "/case-studies": {
     title: "AI Automation Case Studies | The Vertex Technologies",
     description:
@@ -161,9 +167,42 @@ export const ROUTE_META: Record<string, SeoMeta> = {
       "Practical articles on AI agents, automation, marketing systems and business growth from The Vertex Technologies — actionable insights you can apply today.",
     url: `${SITE_URL}/blog`,
   },
+  "/blog/ai-voice-agents-healthcare-clinics": {
+    title: "AI Voice Agents for Healthcare Clinics: 2026 Guide | The Vertex Technologies",
+    description:
+      "How US clinics deploy AI voice agents that book appointments and cut no-shows — with real costs, HIPAA and TCPA rules, ROI math, and the 90-day rollout plan.",
+    url: `${SITE_URL}/blog/ai-voice-agents-healthcare-clinics`,
+  },
+  "/blog/what-is-agentic-ai": {
+    title: "What Is Agentic AI? A Business Owner's Guide 2026 | The Vertex Technologies",
+    description:
+      "Agentic AI explained for business owners: what \"agentic\" really means, where it makes money, why 40% of projects fail, and how to deploy one that works.",
+    url: `${SITE_URL}/blog/what-is-agentic-ai`,
+  },
+  "/blog/ai-booking-automation-aesthetics-clinics-case-study": {
+    title: "AI Booking Automation for Aesthetics Clinics | The Vertex Technologies",
+    description:
+      "See how AI booking automation helped an aesthetics clinic capture after-hours leads, boost walk-ins, and hit zero missed bookings in just 72 hours.",
+    url: `${SITE_URL}/blog/ai-booking-automation-aesthetics-clinics-case-study`,
+  },
 };
 
 export function getRouteMeta(pathname: string): SeoMeta {
   const normalized = pathname === "/" ? "/" : pathname.replace(/\/+$/, "") || "/";
-  return ROUTE_META[normalized] ?? ROUTE_META["/"];
+  if (ROUTE_META[normalized]) {
+    return ROUTE_META[normalized];
+  }
+
+  // Handle dynamic /blog/:slug if a post is added later
+  const blogMatch = normalized.match(/^\/blog\/([^/]+)$/);
+  if (blogMatch) {
+    const slug = blogMatch[1];
+    return {
+      title: `${slug.replace(/-/g, " ")} | ${SITE_NAME}`,
+      description: "Practical insights on AI agents, automation, and scalable growth systems from The Vertex Technologies.",
+      url: `${SITE_URL}/blog/${slug}`,
+    };
+  }
+
+  return ROUTE_META["/"];
 }

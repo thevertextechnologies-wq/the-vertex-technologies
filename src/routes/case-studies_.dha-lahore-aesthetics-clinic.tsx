@@ -115,7 +115,7 @@ function CaseStudyDetailPage() {
         <section className="relative overflow-hidden">
           <img
             src={bannerCases}
-            alt=""
+            alt="DHA Lahore Aesthetics Clinic WhatsApp AI Case Study"
             className="absolute inset-0 h-full w-full object-cover"
             loading="eager"
           />
@@ -202,6 +202,26 @@ function CaseStudyDetailPage() {
               ))}
             </div>
           </Reveal>
+
+          <Reveal>
+            <div className="mx-auto mt-6 max-w-4xl rounded-2xl border border-[var(--brand-blue)]/40 bg-[var(--brand-blue)]/10 p-5 md:p-6 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-blue)]">
+                  Verified Proof & Implementation Data
+                </p>
+                <p className="mt-1 text-sm text-white/80">
+                  This page documents verified metrics and technical architecture. For the in-depth 1,850-word engineering narrative and clinic SOP guide:
+                </p>
+              </div>
+              <Link
+                to="/blog/ai-booking-automation-aesthetics-clinics-case-study"
+                className="shrink-0 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white transition-all hover:brightness-110"
+                style={{ background: "var(--brand-blue)" }}
+              >
+                Read Deep Narrative <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </Reveal>
         </section>
 
         {/* CONTENT — glass box */}
@@ -224,6 +244,58 @@ function CaseStudyDetailPage() {
                     AI Agent that could handle patient communication, bookings and follow-ups around
                     the clock without adding headcount.
                   </p>
+                </div>
+
+                {/* BEFORE VS AFTER PROOF MATRIX */}
+                <div>
+                  <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
+                    Baseline Performance vs. 72-Hour Deployment
+                  </h2>
+                  <p className="mt-2 text-sm text-white/70">
+                    Direct comparison between the clinic's previous manual WhatsApp workflow and our automated agent layer:
+                  </p>
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                    <div className="grid grid-cols-3 border-b border-white/10 bg-white/10 p-4 text-xs font-bold uppercase tracking-wider text-white">
+                      <span>Operational Dimension</span>
+                      <span className="text-[var(--brand-red)]">Before (Manual Reception)</span>
+                      <span className="text-[var(--brand-green)]">After (72h AI Agent)</span>
+                    </div>
+                    <div className="divide-y divide-white/10 text-sm">
+                      {[
+                        {
+                          m: "After-Hours Inquiries (6 PM – 10 AM)",
+                          b: "0% answered; high inquiry drop-off to competitors",
+                          a: "100% engaged within <60 seconds around the clock",
+                        },
+                        {
+                          m: "Consultation Booking Friction",
+                          b: "Average 4–8 WhatsApp back-and-forth messages",
+                          a: "1-minute guided slot selection & instant confirmation",
+                        },
+                        {
+                          m: "Repetitive Inquiries (Location & Pricing)",
+                          b: "Receptionist spent 3+ hours daily typing same answers",
+                          a: "Automated instant replies & Google Maps pin drop",
+                        },
+                        {
+                          m: "Drop-Off Follow-Up Rate",
+                          b: "No structured follow-up on abandoned patient chats",
+                          a: "Automated 24h gentle check-in & re-engagement sequence",
+                        },
+                        {
+                          m: "Average First Response Time",
+                          b: "35+ minutes (daytime) / 12+ hours (night)",
+                          a: "<60 seconds 24/7/365 consistently",
+                        },
+                      ].map((row, idx) => (
+                        <div key={idx} className="grid grid-cols-3 p-4 gap-3 items-center">
+                          <span className="font-semibold text-white/90 text-xs md:text-sm">{row.m}</span>
+                          <span className="text-white/60 text-xs md:text-sm">{row.b}</span>
+                          <span className="font-semibold text-[var(--brand-green)] text-xs md:text-sm">{row.a}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Challenge */}

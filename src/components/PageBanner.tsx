@@ -20,13 +20,19 @@ export default function PageBanner({
   dark = true,
 }: PageBannerProps) {
   const hasContent = eyebrow || title || intro;
+  const bannerAlt =
+    typeof title === "string"
+      ? title
+      : typeof eyebrow === "string"
+        ? eyebrow
+        : "The Vertex Technologies";
 
   return (
     <section className="relative overflow-hidden">
       <div className="relative h-[240px] sm:h-[400px] md:h-[420px] lg:h-[480px] w-full">
         <img
           src={image}
-          alt=""
+          alt={bannerAlt}
           className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
           loading="eager"
         />
