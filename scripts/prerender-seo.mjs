@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { buildBlogRouteEntries } from "./render-blog-content.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -691,8 +692,25 @@ async function main() {
   const templatePath = path.join(distDir, "index.html");
   const template = await readFile(templatePath, "utf8");
 
+  // Blog routes are generated from src/data/blog.ts so a new post needs no
+  // change here. If the data cannot be loaded, buildBlogRouteEntries returns []
+  // and the hand-written entries below are used exactly as before.
+  const blogRoutes = await buildBlogRouteEntries({
+    site: SITE,
+    ogImage: OG_IMAGE,
+    publisher: PUBLISHER,
+    author: AUTHOR_OSAMA,
+  });
+  const generatedPaths = new Set(blogRoutes.map((r) => r.path));
+  const allRoutes = [...routes.filter((r) => !generatedPaths.has(r.path)), ...blogRoutes];
+
+  console.log(
+    `[prerender] ${blogRoutes.length} blog route(s) rendered from blog data, ` +
+    `${allRoutes.length} route(s) total.`
+  );
+
   // 1. Prerender all valid routes
-  for (const route of routes) {
+  for (const route of allRoutes) {
     const routeDir = route.path === "/" ? distDir : path.join(distDir, route.path.replace(/^\//, ""));
     await mkdir(routeDir, { recursive: true });
 
@@ -749,8 +767,9 @@ async function main() {
       html = html.replace("</head>", `${scripts}\n  </head>`);
     }
 
-    // Inject semantic crawlable SSR fallback inside #root for AI crawlers & non-JS bots
-    const ssrFallback = generateSemanticSsrBody(route);
+    // Inject crawlable content inside #root for AI crawlers & non-JS bots.
+    // Blog routes carry the REAL article body; other routes keep the summary.
+    const ssrFallback = route.bodyHtml ?? generateSemanticSsrBody(route);
     html = html.replace('<div id="root"></div>', `<div id="root">${ssrFallback}</div>`);
 
     const outputPath = route.path === "/" ? templatePath : path.join(routeDir, "index.html");
@@ -761,7 +780,7 @@ async function main() {
   const html404 = generate404Html(template);
   await writeFile(path.join(distDir, "404.html"), html404, "utf8");
 
-  console.log(`✅ Generated prerendered SEO HTML for ${routes.length} routes with SSR fallback & JSON-LD.`);
+  console.log(`✅ Generated prerendered SEO HTML for ${allRoutes.length} routes with SSR fallback & JSON-LD.`);
   console.log(`✅ Generated dist/404.html for hard HTTP 404 responses.`);
 }
 
