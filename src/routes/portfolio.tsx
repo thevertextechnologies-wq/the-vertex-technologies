@@ -18,6 +18,7 @@ import logoEliteHorizon from "@/assets/projects/elitehorizontourism.jpeg";
 import logoTodsAndTeens from "@/assets/projects/todsandteens.jpeg";
 import logoCitiHousingPk from "@/assets/projects/citi-housing-pk.jpeg";
 import logoCitiHousingUk from "@/assets/projects/citi-housing-uk.jpeg";
+import logoLaVista from "@/assets/projects/lavista.jpeg";
 import { buildSeoHead } from "@/seo/metadata";
 
 export const Route = createFileRoute("/portfolio")({
@@ -32,18 +33,19 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 const projects = [
-  { title: "Peeraan",                       category: "Marketing Systems",   color: "var(--brand-blue)",   logo: logoPeeraan,               url: "https://peeraan.com/" },
-  { title: "Custom Boxes Canada",           category: "Digital Marketing",   color: "var(--brand-red)",    logo: logoCustomBoxesCanada,     url: "https://customboxescanada.ca/" },
-  { title: "Chor Bazar",                    category: "Growth Consulting",   color: "var(--brand-orange)", logo: null,                      url: null },
-  { title: "Enliven SkinCare",              category: "Marketing Systems",   color: "var(--brand-blue)",   logo: logoEnlivenSkinCare,       url: "http://enlivenskincare.pk/" },
-  { title: "Need Custom Packaging",         category: "Digital Marketing",   color: "var(--brand-red)",    logo: logoNeedCustomPackaging,   url: "https://www.needcustompackaging.com/" },
-  { title: "Premium Packaging America",     category: "Digital Marketing",   color: "var(--brand-orange)", logo: logoPremiumPackagingAmerica, url: "https://premiumpackagingamerica.com/" },
-  { title: "Aesthetics by Dr Waris Anwar",  category: "Digital Marketing",   color: "var(--brand-blue)",   logo: logoDrWarisAnwar,          url: "https://aesthetics.com.pk/" },
-  { title: "Sonic Accountants",             category: "AI Solutions",        color: "var(--brand-red)",    logo: logoSonicAccountants,      url: "https://www.sonicaccountants.com/" },
-  { title: "Elite Horizon Tourism",         category: "Marketing Systems",   color: "var(--brand-blue)",   logo: logoEliteHorizon,          url: "https://elitehorizontourism.com/" },
-  { title: "Tods & Teens",                  category: "Digital Marketing",   color: "var(--brand-orange)", logo: logoTodsAndTeens,          url: "https://www.todsnteens.com/" },
-  { title: "Citi Housing Pvt Ltd",          category: "Growth Consulting",   color: "var(--brand-green)",  logo: logoCitiHousingPk,         url: "https://www.citihousing.pk/" },
-  { title: "Citi Housing UK",               category: "Growth Consulting",   color: "var(--brand-red)",    logo: logoCitiHousingUk,         url: "https://www.citihousing.co.uk/" },
+  { title: "La Vista Real Estate", category: "Marketing Systems", color: "var(--brand-orange)", logo: logoLaVista, url: "https://www.lavistarealestate.ae/" },
+  { title: "Peeraan", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoPeeraan, url: "https://peeraan.com/" },
+  { title: "Custom Boxes Canada", category: "Digital Marketing", color: "var(--brand-red)", logo: logoCustomBoxesCanada, url: "https://customboxescanada.ca/" },
+  { title: "Chor Bazar", category: "Growth Consulting", color: "var(--brand-orange)", logo: null, url: null },
+  { title: "Enliven SkinCare", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoEnlivenSkinCare, url: "http://enlivenskincare.pk/" },
+  { title: "Need Custom Packaging", category: "Digital Marketing", color: "var(--brand-red)", logo: logoNeedCustomPackaging, url: "https://www.needcustompackaging.com/" },
+  { title: "Premium Packaging America", category: "Digital Marketing", color: "var(--brand-orange)", logo: logoPremiumPackagingAmerica, url: "https://premiumpackagingamerica.com/" },
+  { title: "Aesthetics by Dr Waris Anwar", category: "Digital Marketing", color: "var(--brand-blue)", logo: logoDrWarisAnwar, url: "https://aesthetics.com.pk/" },
+  { title: "Sonic Accountants", category: "AI Solutions", color: "var(--brand-red)", logo: logoSonicAccountants, url: "https://www.sonicaccountants.com/" },
+  { title: "Elite Horizon Tourism", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoEliteHorizon, url: "https://elitehorizontourism.com/" },
+  { title: "Tods & Teens", category: "Digital Marketing", color: "var(--brand-orange)", logo: logoTodsAndTeens, url: "https://www.todsnteens.com/" },
+  { title: "Citi Housing Pvt Ltd", category: "Growth Consulting", color: "var(--brand-green)", logo: logoCitiHousingPk, url: "https://www.citihousing.pk/" },
+  { title: "Citi Housing UK", category: "Growth Consulting", color: "var(--brand-red)", logo: logoCitiHousingUk, url: "https://www.citihousing.co.uk/" },
 ];
 
 const categories = ["All", "AI Solutions", "Digital Marketing", "Marketing Systems", "Growth Consulting"];
@@ -86,11 +88,10 @@ function PortfolioPage() {
                 <button
                   key={cat}
                   onClick={() => setActive(cat)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${
-                    active === cat
+                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${active === cat
                       ? "bg-foreground text-background border-foreground"
                       : "bg-transparent text-muted-foreground border-border hover:border-foreground hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>

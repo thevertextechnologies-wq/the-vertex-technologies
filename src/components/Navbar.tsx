@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ChevronDown, ArrowUpRight, Bot, LineChart, Compass, Workflow, Sparkles, MessageSquare, Moon, Sun } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowUpRight, Bot, LineChart, Compass, Workflow, Building2, Sparkles, MessageSquare, Moon, Sun } from "lucide-react";
 import logo from "@/assets/vertex-logo.png";
 import svcAi from "@/assets/svc-ai.jpg";
 import svcMarketing from "@/assets/svc-marketing.jpg";
@@ -46,6 +46,13 @@ const services = [
     desc: "Scalable systems, SOPs and revenue optimization.",
     to: "/growth-consulting",
     image: svcGrowth,
+  },
+  {
+    icon: Building2,
+    title: "Real Estate CRM (Dubai)",
+    desc: "CRM integration for Dubai brokerages and property teams.",
+    to: "/real-estate-crm-dubai",
+    image: indFin,
   },
 ];
 
@@ -142,11 +149,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
+      className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
           ? "bg-background/90 backdrop-blur-md shadow-[0_1px_0_0_rgba(0,0,0,0.06)]"
           : "bg-background"
-      }`}
+        }`}
       onMouseLeave={() => setOpen(null)}
     >
       <div className="container-x flex h-[72px] md:h-[76px] items-center justify-between">
@@ -611,9 +617,8 @@ function MobileAccordion({
       >
         <span className="text-xs uppercase tracking-wider text-muted-foreground">{title}</span>
         <ChevronDown
-          className={`h-4 w-4 text-muted-foreground transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""
+            }`}
         />
       </button>
       <AnimatePresence initial={false}>

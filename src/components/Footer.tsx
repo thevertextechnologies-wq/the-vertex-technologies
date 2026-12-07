@@ -9,6 +9,7 @@ const cols = [
       { label: "Digital Marketing Systems", to: "/marketing-systems" },
       { label: "Entrepreneurship Consulting", to: "/growth-consulting" },
       { label: "Business Growth Consulting", to: "/growth-consulting" },
+      { label: "Real Estate CRM (Dubai)", to: "/real-estate-crm-dubai" },
     ],
   },
   {

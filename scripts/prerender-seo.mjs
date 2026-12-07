@@ -404,6 +404,19 @@ const entrepreneurshipConsultingJsonLd = [
   },
 ];
 
+const realEstateCrmDubaiJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Real Estate CRM Integration for Dubai Brokerages",
+    provider: PUBLISHER,
+    description:
+      "CRM integration for Dubai brokerages: Property Finder, Bayut and Dubizzle feeds, Trakheesi permit control, WhatsApp logging, off-plan payment plans and commission structures.",
+    areaServed: ["AE"],
+    serviceType: "Real Estate CRM Integration & Automation",
+  },
+];
+
 const routes = [
   {
     path: "/",
@@ -479,6 +492,17 @@ const routes = [
     heading: "Entrepreneurship Consulting & Startup Advisory",
     summary:
       "Strategic advisory helping founders validate business models fast, engineer early cash flow, and deploy lean AI operations from day one.",
+  },
+  {
+    path: "/real-estate-crm-dubai",
+    title: "Real Estate CRM for Dubai Brokerages | The Vertex Technologies",
+    description:
+      "CRM integration for Dubai brokerages — Property Finder, Bayut and Dubizzle feeds, Trakheesi permit control, WhatsApp logging and off-plan payment plans.",
+    url: "https://www.thevertextechnologies.com/real-estate-crm-dubai",
+    jsonLd: realEstateCrmDubaiJsonLd,
+    heading: "Real Estate CRM for Dubai Brokerages",
+    summary:
+      "CRM integration for Dubai brokerages: Property Finder, Bayut and Dubizzle feeds, Trakheesi permit control, WhatsApp logging and commission structures.",
   },
   {
     path: "/case-studies",

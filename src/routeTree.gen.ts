@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TheVertexInstituteRouteImport } from './routes/the-vertex-institute'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as RealEstateCrmDubaiRouteImport } from './routes/real-estate-crm-dubai'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as MarketingSystemsRouteImport } from './routes/marketing-systems'
 import { Route as GrowthConsultingRouteImport } from './routes/growth-consulting'
@@ -40,6 +41,11 @@ const ServicesRoute = ServicesRouteImport.update({
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RealEstateCrmDubaiRoute = RealEstateCrmDubaiRouteImport.update({
+  id: '/real-estate-crm-dubai',
+  path: '/real-estate-crm-dubai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioRoute = PortfolioRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
+  '/real-estate-crm-dubai': typeof RealEstateCrmDubaiRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
+  '/real-estate-crm-dubai': typeof RealEstateCrmDubaiRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/growth-consulting': typeof GrowthConsultingRoute
   '/marketing-systems': typeof MarketingSystemsRoute
   '/portfolio': typeof PortfolioRoute
+  '/real-estate-crm-dubai': typeof RealEstateCrmDubaiRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
+    | '/real-estate-crm-dubai'
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
+    | '/real-estate-crm-dubai'
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/growth-consulting'
     | '/marketing-systems'
     | '/portfolio'
+    | '/real-estate-crm-dubai'
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   GrowthConsultingRoute: typeof GrowthConsultingRoute
   MarketingSystemsRoute: typeof MarketingSystemsRoute
   PortfolioRoute: typeof PortfolioRoute
+  RealEstateCrmDubaiRoute: typeof RealEstateCrmDubaiRoute
   ResourcesRoute: typeof ResourcesRoute
   ServicesRoute: typeof ServicesRoute
   TheVertexInstituteRoute: typeof TheVertexInstituteRoute
@@ -275,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/real-estate-crm-dubai': {
+      id: '/real-estate-crm-dubai'
+      path: '/real-estate-crm-dubai'
+      fullPath: '/real-estate-crm-dubai'
+      preLoaderRoute: typeof RealEstateCrmDubaiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portfolio': {
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   GrowthConsultingRoute: GrowthConsultingRoute,
   MarketingSystemsRoute: MarketingSystemsRoute,
   PortfolioRoute: PortfolioRoute,
+  RealEstateCrmDubaiRoute: RealEstateCrmDubaiRoute,
   ResourcesRoute: ResourcesRoute,
   ServicesRoute: ServicesRoute,
   TheVertexInstituteRoute: TheVertexInstituteRoute,
