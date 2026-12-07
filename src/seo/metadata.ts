@@ -112,6 +112,12 @@ export const ROUTE_META: Record<string, SeoMeta> = {
       "Strategic entrepreneurship consulting for founders and startups — business model validation, launch frameworks, founder productivity, and go-to-market execution.",
     url: `${SITE_URL}/entrepreneurship-consulting`,
   },
+  "/real-estate-crm-dubai": {
+    title: "Real Estate CRM for Dubai Brokerages | The Vertex Technologies",
+    description:
+      "CRM integration for Dubai brokerages — Property Finder, Bayut and Dubizzle feeds, Trakheesi permit control, WhatsApp logging and off-plan payment plans.",
+    url: `${SITE_URL}/real-estate-crm-dubai`,
+  },
   "/case-studies": {
     title: "AI Automation Case Studies | The Vertex Technologies",
     description:

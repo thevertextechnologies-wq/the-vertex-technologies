@@ -19,6 +19,7 @@ import logoTodsAndTeens from "@/assets/projects/todsandteens.jpeg";
 import logoCitiHousingPk from "@/assets/projects/citi-housing-pk.jpeg";
 import logoCitiHousingUk from "@/assets/projects/citi-housing-uk.jpeg";
 import logoLaVista from "@/assets/projects/lavista.jpeg";
+import logoEcoPackagingAmerica from "@/assets/projects/ecopackagingamerica.jpeg";
 import { buildSeoHead } from "@/seo/metadata";
 
 export const Route = createFileRoute("/portfolio")({
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/portfolio")({
 
 const projects = [
   { title: "La Vista Real Estate", category: "Marketing Systems", color: "var(--brand-orange)", logo: logoLaVista, url: "https://www.lavistarealestate.ae/" },
+  { title: "Eco Packaging America", category: "Digital Marketing", color: "var(--brand-green)", logo: logoEcoPackagingAmerica, url: "https://ecopackagingamerica.com/" },
   { title: "Peeraan", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoPeeraan, url: "https://peeraan.com/" },
   { title: "Custom Boxes Canada", category: "Digital Marketing", color: "var(--brand-red)", logo: logoCustomBoxesCanada, url: "https://customboxescanada.ca/" },
   { title: "Chor Bazar", category: "Growth Consulting", color: "var(--brand-orange)", logo: null, url: null },
