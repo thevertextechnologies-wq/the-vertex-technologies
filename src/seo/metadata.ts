@@ -76,6 +76,24 @@ export const ROUTE_META: Record<string, SeoMeta> = {
       "The Vertex Technologies engineers AI agents, automation and marketing systems that remove bottlenecks and turn companies into scalable revenue engines.",
     url: `${SITE_URL}/`,
   },
+  "/ae": {
+    title: "AI Automation & Growth Systems in Dubai, UAE | The Vertex Technologies",
+    description:
+      "AI automation, real estate CRM integration, performance marketing and growth consulting for Dubai and UAE businesses.",
+    url: `${SITE_URL}/ae`,
+  },
+  "/ca": {
+    title: "AI Automation & Growth Systems in Canada | The Vertex Technologies",
+    description:
+      "Practical AI automation, marketing systems and growth consulting for Canadian businesses navigating regional markets, rising acquisition costs and lean teams.",
+    url: `${SITE_URL}/ca`,
+  },
+  "/us": {
+    title: "AI Automation & Performance Marketing for US Service Businesses | The Vertex Technologies",
+    description:
+      "AI automation and performance marketing for US service businesses that need faster lead response, more qualified bookings and dependable customer follow-up.",
+    url: `${SITE_URL}/us`,
+  },
   "/about": {
     title: "Meet the Team | The Vertex Technologies",
     description:

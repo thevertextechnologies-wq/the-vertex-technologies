@@ -429,6 +429,36 @@ const routes = [
       "The Vertex Technologies designs, builds, and deploys custom AI agents, automated workflow pipelines, and performance marketing systems that convert visitors into revenue 24/7.",
   },
   {
+    path: "/ae",
+    title: "AI Automation & Growth Systems in Dubai, UAE | The Vertex Technologies",
+    description:
+      "AI automation, real estate CRM integration, performance marketing and growth consulting for Dubai and UAE businesses.",
+    url: "https://www.thevertextechnologies.com/ae",
+    heading: "Growth Systems Built for Dubai and the UAE",
+    summary:
+      "AI automation, real estate CRM integration and performance marketing for Dubai brokerages, tourism operators and advisory businesses.",
+  },
+  {
+    path: "/ca",
+    title: "AI Automation & Growth Systems in Canada | The Vertex Technologies",
+    description:
+      "Practical AI automation, marketing systems and growth consulting for Canadian businesses navigating regional markets, rising acquisition costs and lean teams.",
+    url: "https://www.thevertextechnologies.com/ca",
+    heading: "Growth Systems Built for Canada",
+    summary:
+      "AI automation, customer acquisition and operating systems designed for Canadian businesses, regional audiences and lean teams.",
+  },
+  {
+    path: "/us",
+    title: "AI Automation & Performance Marketing for US Service Businesses | The Vertex Technologies",
+    description:
+      "AI automation and performance marketing for US service businesses that need faster lead response, more qualified bookings and dependable customer follow-up.",
+    url: "https://www.thevertextechnologies.com/us",
+    heading: "AI Automation and Performance Marketing for US Service Businesses",
+    summary:
+      "AI-powered lead response and measurable performance marketing to help US service businesses generate qualified calls and bookings.",
+  },
+  {
     path: "/about",
     title: "Meet the Team | The Vertex Technologies",
     description:
@@ -780,6 +810,21 @@ async function main() {
       /<link rel="canonical" href="[^"]*"\s*\/?>/,
       `<link rel="canonical" href="${route.url}" />`
     );
+
+    if (["/", "/ae", "/ca", "/us"].includes(route.path)) {
+      const hreflangLinks = [
+        ["en-ae", `${SITE}/ae`],
+        ["en-ca", `${SITE}/ca`],
+        ["en-us", `${SITE}/us`],
+        ["x-default", `${SITE}/`],
+      ]
+        .map(
+          ([language, url]) =>
+            `<link rel="alternate" hreflang="${language}" href="${url}" />`
+        )
+        .join("\n");
+      html = html.replace("</head>", `${hreflangLinks}\n  </head>`);
+    }
 
     if (Array.isArray(route.jsonLd) && route.jsonLd.length > 0) {
       const scripts = route.jsonLd

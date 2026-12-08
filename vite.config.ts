@@ -79,6 +79,56 @@ function vercelApiDevMiddleware(): Plugin {
   };
 }
 
+function regionOverrideDevMiddleware(): Plugin {
+  return {
+    name: "region-override-dev",
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" || !req.url) {
+          next();
+          return;
+        }
+
+        const requestUrl = new URL(req.url, `http://${req.headers.host ?? "localhost"}`);
+        if (requestUrl.pathname !== "/") {
+          next();
+          return;
+        }
+
+        void (async () => {
+          try {
+            const mod = (await server.ssrLoadModule("/middleware.ts")) as {
+              handleRegionRequest: (request: Request) => Response | undefined;
+            };
+            const cookieHeader = req.headers.cookie;
+            const request = new Request(requestUrl, {
+              headers: {
+                cookie: Array.isArray(cookieHeader) ? cookieHeader.join("; ") : (cookieHeader ?? ""),
+              },
+            });
+            const response = mod.handleRegionRequest(request);
+
+            if (!response) {
+              next();
+              return;
+            }
+
+            res.statusCode = response.status;
+            response.headers.forEach((value, name) => res.setHeader(name, value));
+            res.end();
+          } catch (error) {
+            console.error("[dev] region override middleware error:", error);
+            if (!res.headersSent) {
+              res.statusCode = 500;
+              res.end("Region override middleware failed");
+            }
+          }
+        })();
+      });
+    },
+  };
+}
+
 function seoDevMiddleware(): Plugin {
   return {
     name: "seo-dev-routes",
@@ -112,6 +162,7 @@ function seoDevMiddleware(): Plugin {
 export default defineConfig({
   plugins: [
     vercelApiDevMiddleware(),
+    regionOverrideDevMiddleware(),
     seoDevMiddleware(),
     TanStackRouterVite({ routesDirectory: "./src/routes", generatedRouteTree: "./src/routeTree.gen.ts" }),
     react(),

@@ -8,6 +8,9 @@ const HOSTNAME = "https://www.thevertextechnologies.com";
 
 const SITEMAP_ROUTES = [
   { url: "/", priority: "1.0", changefreq: "weekly" },
+  { url: "/ae", priority: "0.8", changefreq: "weekly" },
+  { url: "/ca", priority: "0.8", changefreq: "weekly" },
+  { url: "/us", priority: "0.8", changefreq: "weekly" },
   { url: "/services", priority: "0.9", changefreq: "weekly" },
   { url: "/ai-solutions", priority: "0.9", changefreq: "weekly" },
   { url: "/marketing-systems", priority: "0.8", changefreq: "weekly" },

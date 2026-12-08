@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UsRouteImport } from './routes/us'
 import { Route as TheVertexInstituteRouteImport } from './routes/the-vertex-institute'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResourcesRouteImport } from './routes/resources'
@@ -19,15 +20,22 @@ import { Route as GrowthConsultingRouteImport } from './routes/growth-consulting
 import { Route as EntrepreneurshipConsultingRouteImport } from './routes/entrepreneurship-consulting'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
+import { Route as CaRouteImport } from './routes/ca'
 import { Route as BookACallRouteImport } from './routes/book-a-call'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AiSolutionsRouteImport } from './routes/ai-solutions'
+import { Route as AeRouteImport } from './routes/ae'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CaseStudiesDhaLahoreAestheticsClinicRouteImport } from './routes/case-studies_.dha-lahore-aesthetics-clinic'
 import { Route as CaseStudiesAiReceptionAestheticClinicRouteImport } from './routes/case-studies_.ai-reception-aesthetic-clinic'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 
+const UsRoute = UsRouteImport.update({
+  id: '/us',
+  path: '/us',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TheVertexInstituteRoute = TheVertexInstituteRouteImport.update({
   id: '/the-vertex-institute',
   path: '/the-vertex-institute',
@@ -79,6 +87,11 @@ const CaseStudiesRoute = CaseStudiesRouteImport.update({
   path: '/case-studies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaRoute = CaRouteImport.update({
+  id: '/ca',
+  path: '/ca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookACallRoute = BookACallRouteImport.update({
   id: '/book-a-call',
   path: '/book-a-call',
@@ -92,6 +105,11 @@ const BlogRoute = BlogRouteImport.update({
 const AiSolutionsRoute = AiSolutionsRouteImport.update({
   id: '/ai-solutions',
   path: '/ai-solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AeRoute = AeRouteImport.update({
+  id: '/ae',
+  path: '/ae',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -125,9 +143,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ae': typeof AeRoute
   '/ai-solutions': typeof AiSolutionsRoute
   '/blog': typeof BlogRoute
   '/book-a-call': typeof BookACallRoute
+  '/ca': typeof CaRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
   '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
@@ -138,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
+  '/us': typeof UsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/case-studies/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
@@ -145,9 +166,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ae': typeof AeRoute
   '/ai-solutions': typeof AiSolutionsRoute
   '/blog': typeof BlogRoute
   '/book-a-call': typeof BookACallRoute
+  '/ca': typeof CaRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
   '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
@@ -158,6 +181,7 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
+  '/us': typeof UsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/case-studies/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
@@ -166,9 +190,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ae': typeof AeRoute
   '/ai-solutions': typeof AiSolutionsRoute
   '/blog': typeof BlogRoute
   '/book-a-call': typeof BookACallRoute
+  '/ca': typeof CaRoute
   '/case-studies': typeof CaseStudiesRoute
   '/contact': typeof ContactRoute
   '/entrepreneurship-consulting': typeof EntrepreneurshipConsultingRoute
@@ -179,6 +205,7 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
+  '/us': typeof UsRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/case-studies_/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies_/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
@@ -188,9 +215,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/ae'
     | '/ai-solutions'
     | '/blog'
     | '/book-a-call'
+    | '/ca'
     | '/case-studies'
     | '/contact'
     | '/entrepreneurship-consulting'
@@ -201,6 +230,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
+    | '/us'
     | '/blog/$slug'
     | '/case-studies/ai-reception-aesthetic-clinic'
     | '/case-studies/dha-lahore-aesthetics-clinic'
@@ -208,9 +238,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/ae'
     | '/ai-solutions'
     | '/blog'
     | '/book-a-call'
+    | '/ca'
     | '/case-studies'
     | '/contact'
     | '/entrepreneurship-consulting'
@@ -221,6 +253,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
+    | '/us'
     | '/blog/$slug'
     | '/case-studies/ai-reception-aesthetic-clinic'
     | '/case-studies/dha-lahore-aesthetics-clinic'
@@ -228,9 +261,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/ae'
     | '/ai-solutions'
     | '/blog'
     | '/book-a-call'
+    | '/ca'
     | '/case-studies'
     | '/contact'
     | '/entrepreneurship-consulting'
@@ -241,6 +276,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/services'
     | '/the-vertex-institute'
+    | '/us'
     | '/blog_/$slug'
     | '/case-studies_/ai-reception-aesthetic-clinic'
     | '/case-studies_/dha-lahore-aesthetics-clinic'
@@ -249,9 +285,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AeRoute: typeof AeRoute
   AiSolutionsRoute: typeof AiSolutionsRoute
   BlogRoute: typeof BlogRoute
   BookACallRoute: typeof BookACallRoute
+  CaRoute: typeof CaRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
   ContactRoute: typeof ContactRoute
   EntrepreneurshipConsultingRoute: typeof EntrepreneurshipConsultingRoute
@@ -262,6 +300,7 @@ export interface RootRouteChildren {
   ResourcesRoute: typeof ResourcesRoute
   ServicesRoute: typeof ServicesRoute
   TheVertexInstituteRoute: typeof TheVertexInstituteRoute
+  UsRoute: typeof UsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CaseStudiesAiReceptionAestheticClinicRoute: typeof CaseStudiesAiReceptionAestheticClinicRoute
   CaseStudiesDhaLahoreAestheticsClinicRoute: typeof CaseStudiesDhaLahoreAestheticsClinicRoute
@@ -269,6 +308,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/us': {
+      id: '/us'
+      path: '/us'
+      fullPath: '/us'
+      preLoaderRoute: typeof UsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/the-vertex-institute': {
       id: '/the-vertex-institute'
       path: '/the-vertex-institute'
@@ -339,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CaseStudiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ca': {
+      id: '/ca'
+      path: '/ca'
+      fullPath: '/ca'
+      preLoaderRoute: typeof CaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/book-a-call': {
       id: '/book-a-call'
       path: '/book-a-call'
@@ -358,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-solutions'
       fullPath: '/ai-solutions'
       preLoaderRoute: typeof AiSolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ae': {
+      id: '/ae'
+      path: '/ae'
+      fullPath: '/ae'
+      preLoaderRoute: typeof AeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -401,9 +461,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AeRoute: AeRoute,
   AiSolutionsRoute: AiSolutionsRoute,
   BlogRoute: BlogRoute,
   BookACallRoute: BookACallRoute,
+  CaRoute: CaRoute,
   CaseStudiesRoute: CaseStudiesRoute,
   ContactRoute: ContactRoute,
   EntrepreneurshipConsultingRoute: EntrepreneurshipConsultingRoute,
@@ -414,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResourcesRoute: ResourcesRoute,
   ServicesRoute: ServicesRoute,
   TheVertexInstituteRoute: TheVertexInstituteRoute,
+  UsRoute: UsRoute,
   BlogSlugRoute: BlogSlugRoute,
   CaseStudiesAiReceptionAestheticClinicRoute:
     CaseStudiesAiReceptionAestheticClinicRoute,

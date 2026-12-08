@@ -29,6 +29,15 @@ const cols = [
       { label: "All Services", to: "/services" },
     ],
   },
+  {
+    heading: "Regions",
+    links: [
+      { label: "United Arab Emirates", to: "/ae" },
+      { label: "Canada", to: "/ca" },
+      { label: "United States", to: "/us" },
+      { label: "Global", to: "/" },
+    ],
+  },
 ] as const;
 
 export default function Footer() {
@@ -52,7 +61,7 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-7 md:col-start-6 lg:col-start-auto flex flex-col gap-8">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {cols.map((c) => (
                 <div key={c.heading}>
                   <p className="text-xs uppercase tracking-[0.18em] text-white/50 mb-4">
