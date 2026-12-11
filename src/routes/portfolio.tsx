@@ -20,6 +20,7 @@ import logoCitiHousingPk from "@/assets/projects/citi-housing-pk.jpeg";
 import logoCitiHousingUk from "@/assets/projects/citi-housing-uk.jpeg";
 import logoLaVista from "@/assets/projects/lavista.jpeg";
 import logoEcoPackagingAmerica from "@/assets/projects/ecopackagingamerica.jpeg";
+import logoAustralianCustomBoxes from "@/assets/projects/australiancustomboxes.jpg";
 import { buildSeoHead } from "@/seo/metadata";
 
 export const Route = createFileRoute("/portfolio")({
@@ -34,23 +35,127 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 const projects = [
-  { title: "La Vista Real Estate", category: "Marketing Systems", color: "var(--brand-orange)", logo: logoLaVista, url: "https://www.lavistarealestate.ae/" },
-  { title: "Eco Packaging America", category: "Digital Marketing", color: "var(--brand-green)", logo: logoEcoPackagingAmerica, url: "https://ecopackagingamerica.com/" },
-  { title: "Peeraan", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoPeeraan, url: "https://peeraan.com/" },
-  { title: "Custom Boxes Canada", category: "Digital Marketing", color: "var(--brand-red)", logo: logoCustomBoxesCanada, url: "https://customboxescanada.ca/" },
-  { title: "Chor Bazar", category: "Growth Consulting", color: "var(--brand-orange)", logo: null, url: null },
-  { title: "Enliven SkinCare", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoEnlivenSkinCare, url: "http://enlivenskincare.pk/" },
-  { title: "Need Custom Packaging", category: "Digital Marketing", color: "var(--brand-red)", logo: logoNeedCustomPackaging, url: "https://www.needcustompackaging.com/" },
-  { title: "Premium Packaging America", category: "Digital Marketing", color: "var(--brand-orange)", logo: logoPremiumPackagingAmerica, url: "https://premiumpackagingamerica.com/" },
-  { title: "Aesthetics by Dr Waris Anwar", category: "Digital Marketing", color: "var(--brand-blue)", logo: logoDrWarisAnwar, url: "https://aesthetics.com.pk/" },
-  { title: "Sonic Accountants", category: "AI Solutions", color: "var(--brand-red)", logo: logoSonicAccountants, url: "https://www.sonicaccountants.com/" },
-  { title: "Elite Horizon Tourism", category: "Marketing Systems", color: "var(--brand-blue)", logo: logoEliteHorizon, url: "https://elitehorizontourism.com/" },
-  { title: "Tods & Teens", category: "Digital Marketing", color: "var(--brand-orange)", logo: logoTodsAndTeens, url: "https://www.todsnteens.com/" },
-  { title: "Citi Housing Pvt Ltd", category: "Growth Consulting", color: "var(--brand-green)", logo: logoCitiHousingPk, url: "https://www.citihousing.pk/" },
-  { title: "Citi Housing UK", category: "Growth Consulting", color: "var(--brand-red)", logo: logoCitiHousingUk, url: "https://www.citihousing.co.uk/" },
+  {
+    title: "Custom Boxes Canada",
+    category: "Custom Packaging",
+    color: "var(--brand-red)",
+    logo: logoCustomBoxesCanada,
+    url: "https://customboxescanada.ca/",
+  },
+  {
+    title: "Need Custom Packaging",
+    category: "Custom Packaging",
+    color: "var(--brand-red)",
+    logo: logoNeedCustomPackaging,
+    url: "https://www.needcustompackaging.com/",
+  },
+  {
+    title: "Premium Packaging America",
+    category: "Custom Packaging",
+    color: "var(--brand-orange)",
+    logo: logoPremiumPackagingAmerica,
+    url: "https://premiumpackagingamerica.com/",
+  },
+  {
+    title: "Australian Custom Boxes",
+    category: "Custom Packaging",
+    color: "var(--brand-orange)",
+    logo: logoAustralianCustomBoxes,
+    url: "https://australiacustomboxes.vercel.app/",
+  },
+  {
+    title: "Eco Packaging America",
+    category: "Custom Packaging",
+    color: "var(--brand-green)",
+    logo: logoEcoPackagingAmerica,
+    url: "https://ecopackagingamerica.com/",
+  },
+  {
+    title: "Enliven SkinCare",
+    category: "Skincare & Aesthetic Clinic",
+    color: "var(--brand-blue)",
+    logo: logoEnlivenSkinCare,
+    url: "http://enlivenskincare.pk/",
+  },
+  {
+    title: "Aesthetics by Dr Waris Anwar",
+    category: "Skincare & Aesthetic Clinic",
+    color: "var(--brand-blue)",
+    logo: logoDrWarisAnwar,
+    url: "https://aesthetics.com.pk/",
+  },
+  {
+    title: "Peeraan",
+    category: "Clothing & Pret",
+    color: "var(--brand-blue)",
+    logo: logoPeeraan,
+    url: "https://peeraan.com/",
+  },
+  {
+    title: "Tods & Teens",
+    category: "Clothing & Pret",
+    color: "var(--brand-orange)",
+    logo: logoTodsAndTeens,
+    url: "https://www.todsnteens.com/",
+  },
+  {
+    title: "La Vista Real Estate",
+    category: "Real Estate",
+    color: "var(--brand-orange)",
+    logo: logoLaVista,
+    url: "https://www.lavistarealestate.ae/",
+  },
+  {
+    title: "Citi Housing Pvt Ltd",
+    category: "Real Estate",
+    color: "var(--brand-green)",
+    logo: logoCitiHousingPk,
+    url: "https://www.citihousing.pk/",
+  },
+  {
+    title: "Citi Housing UK",
+    category: "Real Estate",
+    color: "var(--brand-red)",
+    logo: logoCitiHousingUk,
+    url: "https://www.citihousing.co.uk/",
+  },
+  {
+    title: "Sonic Accountants",
+    category: "Finance",
+    color: "var(--brand-red)",
+    logo: logoSonicAccountants,
+    url: "https://www.sonicaccountants.com/",
+  },
+  {
+    title: "Elite Horizon Tourism",
+    category: "Tourism",
+    color: "var(--brand-blue)",
+    logo: logoEliteHorizon,
+    url: "https://elitehorizontourism.com/",
+  },
+  {
+    title: "Chor Bazar",
+    category: "Ecommerce Stores",
+    color: "var(--brand-orange)",
+    logo: null,
+    url: null,
+  },
 ];
 
-const categories = ["All", "AI Solutions", "Digital Marketing", "Marketing Systems", "Growth Consulting"];
+const categories = [
+  "All",
+  "Custom Packaging",
+  "Skincare & Aesthetic Clinic",
+  "Clothing & Pret",
+  "Real Estate",
+  "Finance",
+  "Tourism",
+  "Ecommerce Stores",
+  "AI Solutions",
+  "Digital Marketing",
+  "Marketing Systems",
+  "Growth Consulting",
+];
 
 function PortfolioPage() {
   const [active, setActive] = useState("All");
@@ -71,7 +176,6 @@ function PortfolioPage() {
       {/* Projects Section */}
       <section className="py-20 md:py-24">
         <div className="container-x">
-
           {/* Stats row */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14">
             <div>
@@ -79,8 +183,7 @@ function PortfolioPage() {
                 Our work
               </p>
               <h2 className="font-display font-extrabold text-4xl md:text-5xl tracking-tight">
-                {projects.length}{" "}
-                <span className="text-muted-foreground font-light">projects</span>
+                {projects.length} <span className="text-muted-foreground font-light">projects</span>
               </h2>
             </div>
 
@@ -90,10 +193,11 @@ function PortfolioPage() {
                 <button
                   key={cat}
                   onClick={() => setActive(cat)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${active === cat
+                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${
+                    active === cat
                       ? "bg-foreground text-background border-foreground"
                       : "bg-transparent text-muted-foreground border-border hover:border-foreground hover:text-foreground"
-                    }`}
+                  }`}
                 >
                   {cat}
                 </button>
