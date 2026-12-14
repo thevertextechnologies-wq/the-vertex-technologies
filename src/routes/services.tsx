@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Bot, LineChart, Compass, Workflow } from "lucide-react";
+import { ArrowUpRight, Bot, LineChart, Compass, Workflow, Building2 } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import PageBanner from "@/components/PageBanner";
 import bannerServices from "@/assets/banner-services.jpg";
@@ -100,6 +100,26 @@ const services = [
       "Standardize operations for excellence",
       "Empower teams with clear workflows",
       "Increase profitability with optimized strategies",
+    ],
+  },
+  {
+    icon: Building2,
+    title: "Real Estate CRM (Dubai)",
+    tagline: "Connected lead routing and automated follow-up for Dubai brokerages.",
+    color: "var(--brand-blue)",
+    soft: "var(--brand-blue-soft)",
+    to: "/real-estate-crm-dubai",
+    offer: [
+      "Property Finder, Bayut and Dubizzle portal integration",
+      "Instant WhatsApp lead qualification and agent routing",
+      "Viewing reminders and automated follow-up sequences",
+      "Source-to-deal attribution across campaigns and portals",
+    ],
+    why: [
+      "Respond to portal enquiries in under 60 seconds",
+      "Eliminate scattered spreadsheets and lost leads",
+      "Hold agents accountable to SLA response times",
+      "Track ROI by portal, campaign and agent",
     ],
   },
 ];

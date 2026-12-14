@@ -37,9 +37,13 @@ function redirect(
   url: URL,
   region: Exclude<Region, "global"> | "global",
   setRegionCookie = false,
+  destinationPath?: string,
 ): Response {
-  const destination = new URL(REGION_PATHS[region], url.origin);
-  const headers = new Headers({ Location: destination.toString() });
+  const destination = new URL(destinationPath ?? REGION_PATHS[region], url.origin);
+  const headers = new Headers({
+    Location: destination.toString(),
+    Vary: "Cookie",
+  });
   if (setRegionCookie) {
     headers.append(
       "Set-Cookie",
@@ -51,12 +55,18 @@ function redirect(
 
 export function handleRegionRequest(request: Request): Response | undefined {
   const url = new URL(request.url);
-  if (url.pathname !== "/") return;
 
   const requestedRegion = url.searchParams.get("region");
   if (isRegion(requestedRegion)) {
-    return redirect(url, requestedRegion, true);
+    if (url.pathname === "/") {
+      return redirect(url, requestedRegion, true);
+    }
+    const cleanUrl = new URL(url.toString());
+    cleanUrl.searchParams.delete("region");
+    return redirect(url, requestedRegion, true, cleanUrl.pathname + cleanUrl.search);
   }
+
+  if (url.pathname !== "/") return;
 
   const cookieRegion = getRegionCookie(request);
   if (cookieRegion !== null) {
@@ -71,7 +81,9 @@ export function handleRegionRequest(request: Request): Response | undefined {
   if (detectedRegion) return redirect(url, detectedRegion);
 }
 
-export const config = { matcher: "/" };
+export const config = {
+  matcher: ["/((?!api/|_next/|assets/|.*\\..*).*)"],
+};
 
 export default function middleware(request: Request): Response | undefined {
   return handleRegionRequest(request);

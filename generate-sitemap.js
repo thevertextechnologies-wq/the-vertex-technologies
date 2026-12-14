@@ -29,6 +29,22 @@ const SITEMAP_ROUTES = [
   { url: "/resources", priority: "0.7", changefreq: "weekly" },
   { url: "/contact", priority: "0.8", changefreq: "monthly" },
   { url: "/book-a-call", priority: "0.8", changefreq: "monthly" },
+  { url: "/ae", priority: "0.9", changefreq: "weekly" },
+  { url: "/ae/ai-solutions", priority: "0.8", changefreq: "weekly" },
+  { url: "/ae/marketing-systems", priority: "0.8", changefreq: "weekly" },
+  { url: "/ae/growth-consulting", priority: "0.8", changefreq: "weekly" },
+  { url: "/ae/entrepreneurship-consulting", priority: "0.8", changefreq: "weekly" },
+  { url: "/real-estate-crm-dubai", priority: "0.9", changefreq: "weekly" },
+  { url: "/ca", priority: "0.9", changefreq: "weekly" },
+  { url: "/ca/ai-solutions", priority: "0.8", changefreq: "weekly" },
+  { url: "/ca/marketing-systems", priority: "0.8", changefreq: "weekly" },
+  { url: "/ca/growth-consulting", priority: "0.8", changefreq: "weekly" },
+  { url: "/ca/entrepreneurship-consulting", priority: "0.8", changefreq: "weekly" },
+  { url: "/us", priority: "0.9", changefreq: "weekly" },
+  { url: "/us/ai-solutions", priority: "0.8", changefreq: "weekly" },
+  { url: "/us/marketing-systems", priority: "0.8", changefreq: "weekly" },
+  { url: "/us/growth-consulting", priority: "0.8", changefreq: "weekly" },
+  { url: "/us/entrepreneurship-consulting", priority: "0.8", changefreq: "weekly" },
 ];
 
 function generateSitemapXml(urls) {

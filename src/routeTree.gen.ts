@@ -27,9 +27,21 @@ import { Route as AiSolutionsRouteImport } from './routes/ai-solutions'
 import { Route as AeRouteImport } from './routes/ae'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UsMarketingSystemsRouteImport } from './routes/us_.marketing-systems'
+import { Route as UsGrowthConsultingRouteImport } from './routes/us_.growth-consulting'
+import { Route as UsEntrepreneurshipConsultingRouteImport } from './routes/us_.entrepreneurship-consulting'
+import { Route as UsAiSolutionsRouteImport } from './routes/us_.ai-solutions'
 import { Route as CaseStudiesDhaLahoreAestheticsClinicRouteImport } from './routes/case-studies_.dha-lahore-aesthetics-clinic'
 import { Route as CaseStudiesAiReceptionAestheticClinicRouteImport } from './routes/case-studies_.ai-reception-aesthetic-clinic'
+import { Route as CaMarketingSystemsRouteImport } from './routes/ca_.marketing-systems'
+import { Route as CaGrowthConsultingRouteImport } from './routes/ca_.growth-consulting'
+import { Route as CaEntrepreneurshipConsultingRouteImport } from './routes/ca_.entrepreneurship-consulting'
+import { Route as CaAiSolutionsRouteImport } from './routes/ca_.ai-solutions'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
+import { Route as AeMarketingSystemsRouteImport } from './routes/ae_.marketing-systems'
+import { Route as AeGrowthConsultingRouteImport } from './routes/ae_.growth-consulting'
+import { Route as AeEntrepreneurshipConsultingRouteImport } from './routes/ae_.entrepreneurship-consulting'
+import { Route as AeAiSolutionsRouteImport } from './routes/ae_.ai-solutions'
 
 const UsRoute = UsRouteImport.update({
   id: '/us',
@@ -122,6 +134,27 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsMarketingSystemsRoute = UsMarketingSystemsRouteImport.update({
+  id: '/us_/marketing-systems',
+  path: '/us/marketing-systems',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsGrowthConsultingRoute = UsGrowthConsultingRouteImport.update({
+  id: '/us_/growth-consulting',
+  path: '/us/growth-consulting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsEntrepreneurshipConsultingRoute =
+  UsEntrepreneurshipConsultingRouteImport.update({
+    id: '/us_/entrepreneurship-consulting',
+    path: '/us/entrepreneurship-consulting',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const UsAiSolutionsRoute = UsAiSolutionsRouteImport.update({
+  id: '/us_/ai-solutions',
+  path: '/us/ai-solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseStudiesDhaLahoreAestheticsClinicRoute =
   CaseStudiesDhaLahoreAestheticsClinicRouteImport.update({
     id: '/case-studies_/dha-lahore-aesthetics-clinic',
@@ -134,9 +167,51 @@ const CaseStudiesAiReceptionAestheticClinicRoute =
     path: '/case-studies/ai-reception-aesthetic-clinic',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CaMarketingSystemsRoute = CaMarketingSystemsRouteImport.update({
+  id: '/ca_/marketing-systems',
+  path: '/ca/marketing-systems',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaGrowthConsultingRoute = CaGrowthConsultingRouteImport.update({
+  id: '/ca_/growth-consulting',
+  path: '/ca/growth-consulting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaEntrepreneurshipConsultingRoute =
+  CaEntrepreneurshipConsultingRouteImport.update({
+    id: '/ca_/entrepreneurship-consulting',
+    path: '/ca/entrepreneurship-consulting',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CaAiSolutionsRoute = CaAiSolutionsRouteImport.update({
+  id: '/ca_/ai-solutions',
+  path: '/ca/ai-solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog_/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AeMarketingSystemsRoute = AeMarketingSystemsRouteImport.update({
+  id: '/ae_/marketing-systems',
+  path: '/ae/marketing-systems',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AeGrowthConsultingRoute = AeGrowthConsultingRouteImport.update({
+  id: '/ae_/growth-consulting',
+  path: '/ae/growth-consulting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AeEntrepreneurshipConsultingRoute =
+  AeEntrepreneurshipConsultingRouteImport.update({
+    id: '/ae_/entrepreneurship-consulting',
+    path: '/ae/entrepreneurship-consulting',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AeAiSolutionsRoute = AeAiSolutionsRouteImport.update({
+  id: '/ae_/ai-solutions',
+  path: '/ae/ai-solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -159,9 +234,21 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
   '/us': typeof UsRoute
+  '/ae/ai-solutions': typeof AeAiSolutionsRoute
+  '/ae/entrepreneurship-consulting': typeof AeEntrepreneurshipConsultingRoute
+  '/ae/growth-consulting': typeof AeGrowthConsultingRoute
+  '/ae/marketing-systems': typeof AeMarketingSystemsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/ca/ai-solutions': typeof CaAiSolutionsRoute
+  '/ca/entrepreneurship-consulting': typeof CaEntrepreneurshipConsultingRoute
+  '/ca/growth-consulting': typeof CaGrowthConsultingRoute
+  '/ca/marketing-systems': typeof CaMarketingSystemsRoute
   '/case-studies/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
+  '/us/ai-solutions': typeof UsAiSolutionsRoute
+  '/us/entrepreneurship-consulting': typeof UsEntrepreneurshipConsultingRoute
+  '/us/growth-consulting': typeof UsGrowthConsultingRoute
+  '/us/marketing-systems': typeof UsMarketingSystemsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,9 +269,21 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
   '/us': typeof UsRoute
+  '/ae/ai-solutions': typeof AeAiSolutionsRoute
+  '/ae/entrepreneurship-consulting': typeof AeEntrepreneurshipConsultingRoute
+  '/ae/growth-consulting': typeof AeGrowthConsultingRoute
+  '/ae/marketing-systems': typeof AeMarketingSystemsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/ca/ai-solutions': typeof CaAiSolutionsRoute
+  '/ca/entrepreneurship-consulting': typeof CaEntrepreneurshipConsultingRoute
+  '/ca/growth-consulting': typeof CaGrowthConsultingRoute
+  '/ca/marketing-systems': typeof CaMarketingSystemsRoute
   '/case-studies/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
+  '/us/ai-solutions': typeof UsAiSolutionsRoute
+  '/us/entrepreneurship-consulting': typeof UsEntrepreneurshipConsultingRoute
+  '/us/growth-consulting': typeof UsGrowthConsultingRoute
+  '/us/marketing-systems': typeof UsMarketingSystemsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,9 +305,21 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/the-vertex-institute': typeof TheVertexInstituteRoute
   '/us': typeof UsRoute
+  '/ae_/ai-solutions': typeof AeAiSolutionsRoute
+  '/ae_/entrepreneurship-consulting': typeof AeEntrepreneurshipConsultingRoute
+  '/ae_/growth-consulting': typeof AeGrowthConsultingRoute
+  '/ae_/marketing-systems': typeof AeMarketingSystemsRoute
   '/blog_/$slug': typeof BlogSlugRoute
+  '/ca_/ai-solutions': typeof CaAiSolutionsRoute
+  '/ca_/entrepreneurship-consulting': typeof CaEntrepreneurshipConsultingRoute
+  '/ca_/growth-consulting': typeof CaGrowthConsultingRoute
+  '/ca_/marketing-systems': typeof CaMarketingSystemsRoute
   '/case-studies_/ai-reception-aesthetic-clinic': typeof CaseStudiesAiReceptionAestheticClinicRoute
   '/case-studies_/dha-lahore-aesthetics-clinic': typeof CaseStudiesDhaLahoreAestheticsClinicRoute
+  '/us_/ai-solutions': typeof UsAiSolutionsRoute
+  '/us_/entrepreneurship-consulting': typeof UsEntrepreneurshipConsultingRoute
+  '/us_/growth-consulting': typeof UsGrowthConsultingRoute
+  '/us_/marketing-systems': typeof UsMarketingSystemsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,9 +342,21 @@ export interface FileRouteTypes {
     | '/services'
     | '/the-vertex-institute'
     | '/us'
+    | '/ae/ai-solutions'
+    | '/ae/entrepreneurship-consulting'
+    | '/ae/growth-consulting'
+    | '/ae/marketing-systems'
     | '/blog/$slug'
+    | '/ca/ai-solutions'
+    | '/ca/entrepreneurship-consulting'
+    | '/ca/growth-consulting'
+    | '/ca/marketing-systems'
     | '/case-studies/ai-reception-aesthetic-clinic'
     | '/case-studies/dha-lahore-aesthetics-clinic'
+    | '/us/ai-solutions'
+    | '/us/entrepreneurship-consulting'
+    | '/us/growth-consulting'
+    | '/us/marketing-systems'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -254,9 +377,21 @@ export interface FileRouteTypes {
     | '/services'
     | '/the-vertex-institute'
     | '/us'
+    | '/ae/ai-solutions'
+    | '/ae/entrepreneurship-consulting'
+    | '/ae/growth-consulting'
+    | '/ae/marketing-systems'
     | '/blog/$slug'
+    | '/ca/ai-solutions'
+    | '/ca/entrepreneurship-consulting'
+    | '/ca/growth-consulting'
+    | '/ca/marketing-systems'
     | '/case-studies/ai-reception-aesthetic-clinic'
     | '/case-studies/dha-lahore-aesthetics-clinic'
+    | '/us/ai-solutions'
+    | '/us/entrepreneurship-consulting'
+    | '/us/growth-consulting'
+    | '/us/marketing-systems'
   id:
     | '__root__'
     | '/'
@@ -277,9 +412,21 @@ export interface FileRouteTypes {
     | '/services'
     | '/the-vertex-institute'
     | '/us'
+    | '/ae_/ai-solutions'
+    | '/ae_/entrepreneurship-consulting'
+    | '/ae_/growth-consulting'
+    | '/ae_/marketing-systems'
     | '/blog_/$slug'
+    | '/ca_/ai-solutions'
+    | '/ca_/entrepreneurship-consulting'
+    | '/ca_/growth-consulting'
+    | '/ca_/marketing-systems'
     | '/case-studies_/ai-reception-aesthetic-clinic'
     | '/case-studies_/dha-lahore-aesthetics-clinic'
+    | '/us_/ai-solutions'
+    | '/us_/entrepreneurship-consulting'
+    | '/us_/growth-consulting'
+    | '/us_/marketing-systems'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,9 +448,21 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   TheVertexInstituteRoute: typeof TheVertexInstituteRoute
   UsRoute: typeof UsRoute
+  AeAiSolutionsRoute: typeof AeAiSolutionsRoute
+  AeEntrepreneurshipConsultingRoute: typeof AeEntrepreneurshipConsultingRoute
+  AeGrowthConsultingRoute: typeof AeGrowthConsultingRoute
+  AeMarketingSystemsRoute: typeof AeMarketingSystemsRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CaAiSolutionsRoute: typeof CaAiSolutionsRoute
+  CaEntrepreneurshipConsultingRoute: typeof CaEntrepreneurshipConsultingRoute
+  CaGrowthConsultingRoute: typeof CaGrowthConsultingRoute
+  CaMarketingSystemsRoute: typeof CaMarketingSystemsRoute
   CaseStudiesAiReceptionAestheticClinicRoute: typeof CaseStudiesAiReceptionAestheticClinicRoute
   CaseStudiesDhaLahoreAestheticsClinicRoute: typeof CaseStudiesDhaLahoreAestheticsClinicRoute
+  UsAiSolutionsRoute: typeof UsAiSolutionsRoute
+  UsEntrepreneurshipConsultingRoute: typeof UsEntrepreneurshipConsultingRoute
+  UsGrowthConsultingRoute: typeof UsGrowthConsultingRoute
+  UsMarketingSystemsRoute: typeof UsMarketingSystemsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -434,6 +593,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/us_/marketing-systems': {
+      id: '/us_/marketing-systems'
+      path: '/us/marketing-systems'
+      fullPath: '/us/marketing-systems'
+      preLoaderRoute: typeof UsMarketingSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/us_/growth-consulting': {
+      id: '/us_/growth-consulting'
+      path: '/us/growth-consulting'
+      fullPath: '/us/growth-consulting'
+      preLoaderRoute: typeof UsGrowthConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/us_/entrepreneurship-consulting': {
+      id: '/us_/entrepreneurship-consulting'
+      path: '/us/entrepreneurship-consulting'
+      fullPath: '/us/entrepreneurship-consulting'
+      preLoaderRoute: typeof UsEntrepreneurshipConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/us_/ai-solutions': {
+      id: '/us_/ai-solutions'
+      path: '/us/ai-solutions'
+      fullPath: '/us/ai-solutions'
+      preLoaderRoute: typeof UsAiSolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case-studies_/dha-lahore-aesthetics-clinic': {
       id: '/case-studies_/dha-lahore-aesthetics-clinic'
       path: '/case-studies/dha-lahore-aesthetics-clinic'
@@ -448,11 +635,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CaseStudiesAiReceptionAestheticClinicRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ca_/marketing-systems': {
+      id: '/ca_/marketing-systems'
+      path: '/ca/marketing-systems'
+      fullPath: '/ca/marketing-systems'
+      preLoaderRoute: typeof CaMarketingSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ca_/growth-consulting': {
+      id: '/ca_/growth-consulting'
+      path: '/ca/growth-consulting'
+      fullPath: '/ca/growth-consulting'
+      preLoaderRoute: typeof CaGrowthConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ca_/entrepreneurship-consulting': {
+      id: '/ca_/entrepreneurship-consulting'
+      path: '/ca/entrepreneurship-consulting'
+      fullPath: '/ca/entrepreneurship-consulting'
+      preLoaderRoute: typeof CaEntrepreneurshipConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ca_/ai-solutions': {
+      id: '/ca_/ai-solutions'
+      path: '/ca/ai-solutions'
+      fullPath: '/ca/ai-solutions'
+      preLoaderRoute: typeof CaAiSolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog_/$slug': {
       id: '/blog_/$slug'
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ae_/marketing-systems': {
+      id: '/ae_/marketing-systems'
+      path: '/ae/marketing-systems'
+      fullPath: '/ae/marketing-systems'
+      preLoaderRoute: typeof AeMarketingSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ae_/growth-consulting': {
+      id: '/ae_/growth-consulting'
+      path: '/ae/growth-consulting'
+      fullPath: '/ae/growth-consulting'
+      preLoaderRoute: typeof AeGrowthConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ae_/entrepreneurship-consulting': {
+      id: '/ae_/entrepreneurship-consulting'
+      path: '/ae/entrepreneurship-consulting'
+      fullPath: '/ae/entrepreneurship-consulting'
+      preLoaderRoute: typeof AeEntrepreneurshipConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ae_/ai-solutions': {
+      id: '/ae_/ai-solutions'
+      path: '/ae/ai-solutions'
+      fullPath: '/ae/ai-solutions'
+      preLoaderRoute: typeof AeAiSolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -477,11 +720,23 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   TheVertexInstituteRoute: TheVertexInstituteRoute,
   UsRoute: UsRoute,
+  AeAiSolutionsRoute: AeAiSolutionsRoute,
+  AeEntrepreneurshipConsultingRoute: AeEntrepreneurshipConsultingRoute,
+  AeGrowthConsultingRoute: AeGrowthConsultingRoute,
+  AeMarketingSystemsRoute: AeMarketingSystemsRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CaAiSolutionsRoute: CaAiSolutionsRoute,
+  CaEntrepreneurshipConsultingRoute: CaEntrepreneurshipConsultingRoute,
+  CaGrowthConsultingRoute: CaGrowthConsultingRoute,
+  CaMarketingSystemsRoute: CaMarketingSystemsRoute,
   CaseStudiesAiReceptionAestheticClinicRoute:
     CaseStudiesAiReceptionAestheticClinicRoute,
   CaseStudiesDhaLahoreAestheticsClinicRoute:
     CaseStudiesDhaLahoreAestheticsClinicRoute,
+  UsAiSolutionsRoute: UsAiSolutionsRoute,
+  UsEntrepreneurshipConsultingRoute: UsEntrepreneurshipConsultingRoute,
+  UsGrowthConsultingRoute: UsGrowthConsultingRoute,
+  UsMarketingSystemsRoute: UsMarketingSystemsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

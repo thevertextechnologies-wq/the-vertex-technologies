@@ -89,10 +89,82 @@ export const ROUTE_META: Record<string, SeoMeta> = {
     url: `${SITE_URL}/ca`,
   },
   "/us": {
-    title: "AI Automation & Performance Marketing for US Service Businesses | The Vertex Technologies",
+    title: "AI Automation & Performance Marketing, USA | Vertex",
     description:
-      "AI automation and performance marketing for US service businesses that need faster lead response, more qualified bookings and dependable customer follow-up.",
+      "AI agents and performance marketing for US service businesses — faster lead response, more booked appointments, and reporting that reaches revenue.",
     url: `${SITE_URL}/us`,
+  },
+  "/ae/ai-solutions": {
+    title: "AI Automation & Agents in Dubai, UAE | The Vertex Technologies",
+    description:
+      "Custom WhatsApp and voice AI agents for Dubai brokerages, tourism operators and advisory firms — instant qualification and 24/7 booking.",
+    url: `${SITE_URL}/ae/ai-solutions`,
+  },
+  "/ae/marketing-systems": {
+    title: "Performance Marketing Systems, UAE | The Vertex Technologies",
+    description:
+      "Search, paid social and conversion funnels for UAE businesses — measured against qualified pipeline and closed revenue, not vanity clicks.",
+    url: `${SITE_URL}/ae/marketing-systems`,
+  },
+  "/ae/growth-consulting": {
+    title: "Business Growth Consulting, UAE | The Vertex Technologies",
+    description:
+      "Operational SOPs, SLA tracking and revenue systems for scaling Dubai and UAE service companies without adding operational chaos.",
+    url: `${SITE_URL}/ae/growth-consulting`,
+  },
+  "/ae/entrepreneurship-consulting": {
+    title: "Entrepreneurship Consulting, UAE | The Vertex Technologies",
+    description:
+      "Startup launch frameworks, offer validation and lean AI operations for founders launching or expanding in Dubai and the UAE.",
+    url: `${SITE_URL}/ae/entrepreneurship-consulting`,
+  },
+  "/ca/ai-solutions": {
+    title: "AI Automation & Agents, Canada | The Vertex Technologies",
+    description:
+      "CASL-aware AI agents and workflow automation for Canadian service businesses — instant lead response, qualification, and calendar booking.",
+    url: `${SITE_URL}/ca/ai-solutions`,
+  },
+  "/ca/marketing-systems": {
+    title: "Digital Marketing Systems, Canada | The Vertex Technologies",
+    description:
+      "CASL-compliant search, paid media and content pipelines built to work across Canadian provinces with clear revenue attribution.",
+    url: `${SITE_URL}/ca/marketing-systems`,
+  },
+  "/ca/growth-consulting": {
+    title: "Business Growth Consulting, Canada | The Vertex Technologies",
+    description:
+      "The operating layer a lean Canadian team needs before adding headcount — SOPs, CRM workflows, and revenue reporting.",
+    url: `${SITE_URL}/ca/growth-consulting`,
+  },
+  "/ca/entrepreneurship-consulting": {
+    title: "Entrepreneurship Consulting, Canada | The Vertex Technologies",
+    description:
+      "For Canadian founders: validate your offer, build one funnel that works, and keep burn low with lean automation.",
+    url: `${SITE_URL}/ca/entrepreneurship-consulting`,
+  },
+  "/us/ai-solutions": {
+    title: "AI Automation & Voice Agents, USA | The Vertex Technologies",
+    description:
+      "Independent AI voice and messaging reception for US clinics, med spas and service businesses — faster response, more booked appointments.",
+    url: `${SITE_URL}/us/ai-solutions`,
+  },
+  "/us/marketing-systems": {
+    title: "Performance Marketing Systems, USA | The Vertex Technologies",
+    description:
+      "US performance marketing measured against booked appointments and closed revenue — not cost per lead or vanity clicks.",
+    url: `${SITE_URL}/us/marketing-systems`,
+  },
+  "/us/growth-consulting": {
+    title: "Business Growth Consulting, USA | The Vertex Technologies",
+    description:
+      "Standardize intake, follow-up and reporting across every US location so performance is predictable and scalable.",
+    url: `${SITE_URL}/us/growth-consulting`,
+  },
+  "/us/entrepreneurship-consulting": {
+    title: "Entrepreneurship Consulting, USA | The Vertex Technologies",
+    description:
+      "For US founders: validate your offer, build one high-converting funnel, and automate intake from day one.",
+    url: `${SITE_URL}/us/entrepreneurship-consulting`,
   },
   "/about": {
     title: "Meet the Team | The Vertex Technologies",

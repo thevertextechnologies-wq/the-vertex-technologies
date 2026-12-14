@@ -7,7 +7,7 @@ const cols = [
     links: [
       { label: "AI Automation & Agents", to: "/ai-solutions" },
       { label: "Digital Marketing Systems", to: "/marketing-systems" },
-      { label: "Entrepreneurship Consulting", to: "/growth-consulting" },
+      { label: "Entrepreneurship Consulting", to: "/entrepreneurship-consulting" },
       { label: "Business Growth Consulting", to: "/growth-consulting" },
       { label: "Real Estate CRM (Dubai)", to: "/real-estate-crm-dubai" },
     ],

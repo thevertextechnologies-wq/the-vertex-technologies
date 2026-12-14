@@ -1,5 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { buildBlogRouteEntries } from "./render-blog-content.mjs";
+import {
+  loadCountryData,
+  renderCountryHubHtml,
+  renderCountryServiceHtml,
+} from "./render-country-content.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -756,7 +761,79 @@ async function main() {
     author: AUTHOR_OSAMA,
   });
   const generatedPaths = new Set(blogRoutes.map((r) => r.path));
-  const allRoutes = [...routes.filter((r) => !generatedPaths.has(r.path)), ...blogRoutes];
+
+  const { countryHubs, countryServicePages } = await loadCountryData();
+
+  const countryServiceRoutes = countryServicePages.map((page) => ({
+    path: page.path,
+    title: page.metaTitle,
+    description: page.metaDescription,
+    url: `${SITE}${page.path}`,
+    bodyHtml: renderCountryServiceHtml(page),
+    hreflang: {
+      "en-ae": `${SITE}/ae/${page.serviceSlug}`,
+      "en-ca": `${SITE}/ca/${page.serviceSlug}`,
+      "en-us": `${SITE}/us/${page.serviceSlug}`,
+      "x-default": `${SITE}/${page.serviceSlug}`,
+    },
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: page.h1,
+        description: page.metaDescription,
+        provider: PUBLISHER,
+        areaServed: page.areaServed,
+        url: `${SITE}${page.path}`,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: page.hubLabel, item: `${SITE}${page.hubPath}` },
+          { "@type": "ListItem", position: 3, name: page.eyebrow, item: `${SITE}${page.path}` },
+        ],
+      },
+    ],
+  }));
+
+  const countryServicePaths = new Set(countryServiceRoutes.map((r) => r.path));
+
+  const enrichedRoutes = routes
+    .filter((r) => !generatedPaths.has(r.path) && !countryServicePaths.has(r.path))
+    .map((r) => {
+      const code = r.path.slice(1);
+      const hub = countryHubs[code];
+      if (!hub) return r;
+      return {
+        ...r,
+        title: hub.metaTitle,
+        description: hub.metaDescription,
+        bodyHtml: renderCountryHubHtml(hub),
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: hub.h1,
+            description: hub.metaDescription,
+            provider: PUBLISHER,
+            areaServed: hub.areaServed,
+            url: `${SITE}${hub.path}`,
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+              { "@type": "ListItem", position: 2, name: hub.name, item: `${SITE}${hub.path}` },
+            ],
+          },
+        ],
+      };
+    });
+
+  const allRoutes = [...enrichedRoutes, ...blogRoutes, ...countryServiceRoutes];
 
   console.log(
     `[prerender] ${blogRoutes.length} blog route(s) rendered from blog data, ` +
@@ -811,7 +888,15 @@ async function main() {
       `<link rel="canonical" href="${route.url}" />`
     );
 
-    if (["/", "/ae", "/ca", "/us"].includes(route.path)) {
+    if (route.hreflang) {
+      const hreflangLinks = Object.entries(route.hreflang)
+        .map(
+          ([language, url]) =>
+            `<link rel="alternate" hreflang="${language}" href="${url}" />`
+        )
+        .join("\n");
+      html = html.replace("</head>", `${hreflangLinks}\n  </head>`);
+    } else if (["/", "/ae", "/ca", "/us"].includes(route.path)) {
       const hreflangLinks = [
         ["en-ae", `${SITE}/ae`],
         ["en-ca", `${SITE}/ca`],

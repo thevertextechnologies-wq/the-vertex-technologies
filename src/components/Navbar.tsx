@@ -37,7 +37,7 @@ const services = [
     icon: Compass,
     title: "Entrepreneurship Consulting",
     desc: "Frameworks for founders to launch and validate fast.",
-    to: "/growth-consulting",
+    to: "/entrepreneurship-consulting",
     image: svcConsulting,
   },
   {
@@ -144,6 +144,21 @@ export default function Navbar() {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   };
 
+  const activeRegion = (() => {
+    if (typeof window === "undefined") return "global" as const;
+    const p = window.location.pathname;
+    if (p === "/ae" || p.startsWith("/ae/")) return "ae" as const;
+    if (p === "/ca" || p.startsWith("/ca/")) return "ca" as const;
+    if (p === "/us" || p.startsWith("/us/")) return "us" as const;
+    const match = document.cookie.match(/(?:^|;\s*)vx_region=(ae|ca|us|global)/);
+    return (match?.[1] as "ae" | "ca" | "us" | "global" | undefined) ?? "global";
+  })();
+
+  const localizedServices = services.map((s) => {
+    if (activeRegion === "global" || s.to === "/real-estate-crm-dubai") return s;
+    return { ...s, to: `/${activeRegion}${s.to}` };
+  });
+
   const navItem =
     "relative inline-flex items-center gap-1 py-2 text-[15px] font-semibold text-foreground/85 hover:text-[var(--brand-red)] transition-colors";
 
@@ -210,6 +225,28 @@ export default function Navbar() {
           >
             {theme === "dark" ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
           </button>
+          <div className="hidden lg:flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs font-semibold">
+            {(
+              [
+                { code: "global", label: "Global", to: "/?region=global" },
+                { code: "ae", label: "UAE", to: "/ae?region=ae" },
+                { code: "ca", label: "CA", to: "/ca?region=ca" },
+                { code: "us", label: "US", to: "/us?region=us" },
+              ] as const
+            ).map((r) => (
+              <a
+                key={r.code}
+                href={r.to}
+                className={`rounded-full px-2 py-0.5 transition-colors ${
+                  activeRegion === r.code
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {r.label}
+              </a>
+            ))}
+          </div>
           <Link
             to="/contact"
             className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-[15px] font-bold text-white transition-all hover:opacity-95 hover:-translate-y-0.5"
@@ -260,7 +297,7 @@ export default function Navbar() {
                         What we build
                       </p>
                       <div className="space-y-1">
-                        {services.map((s, idx) => (
+                        {localizedServices.map((s, idx) => (
                           <Link
                             key={s.title}
                             to={s.to}
@@ -528,7 +565,7 @@ export default function Navbar() {
                   setMobileAccordion((c) => (c === "services" ? null : "services"))
                 }
               >
-                {services.map((s) => (
+                {localizedServices.map((s) => (
                   <Link
                     key={s.title}
                     to={s.to}
