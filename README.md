@@ -4,7 +4,7 @@ Marketing website for **The Vertex Technologies** — an AI-driven growth and tr
 
 ## Tech Stack
 
-- **Framework:** TanStack Start (React 19, SSR)
+- **Framework:** React 19 SPA, prerendered to static HTML per route at build time
 - **Build tool:** Vite 7
 - **Styling:** Tailwind CSS v4 + custom design tokens
 - **Animations:** Framer Motion
@@ -70,7 +70,7 @@ The site will be available at `http://localhost:5173`.
 bun run build
 ```
 
-Output is generated in `.output/public`.
+Output is generated in `dist/`. The build also regenerates `public/sitemap.xml` and prerenders a static `index.html` for every route (`scripts/prerender-seo.mjs`).
 
 ### Preview production build
 
@@ -80,19 +80,16 @@ bun run preview
 
 ## Deployment
 
-### Vercel (recommended)
+### Vercel
 
-This repo is Vercel-ready. See [`DEPLOY_VERCEL.md`](./DEPLOY_VERCEL.md) for the full guide.
+The site is live on Vercel at [www.thevertextechnologies.com](https://www.thevertextechnologies.com). Pushes to `main` deploy to production.
 
-Quick steps:
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Contact forms: `api/send-email.ts` (Gmail API, env vars listed in `.env.example`)
+- `middleware.ts` geo-redirects `/` to `/ae`, `/ca` or `/us`
 
-1. Import the repo into Vercel.
-2. Framework Preset: **Other**
-3. Build Command: `vite build`
-4. Output Directory: `.output/public`
-5. Add env vars (if using Lovable Cloud / Supabase).
-
-`vercel.json` already configures the build and adds an SPA fallback rewrite so deep links don't 404.
+See [`DEPLOY_VERCEL.md`](./DEPLOY_VERCEL.md) for details.
 
 ## Features
 

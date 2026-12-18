@@ -1,43 +1,50 @@
 # Deploying to Vercel
 
-This project was originally configured for Cloudflare Workers. To deploy on Vercel
-without 404 errors, follow these steps.
+The site is live on Vercel with the custom domain `www.thevertextechnologies.com`.
+Pushes to `main` deploy to production.
 
-## 1. Import the repo on Vercel
+## Build settings
+
+`vercel.json` already sets everything:
 
 - Framework Preset: **Other**
-- Build Command: `vite build`
-- Output Directory: `.output/public`
-- Install Command: `bun install` (or `npm install`)
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- `cleanUrls: true`, `trailingSlash: false`
 
-`vercel.json` in the repo root already sets these.
+`npm run build` runs three steps:
 
-## 2. SPA fallback
+1. `generate-sitemap.js` writes `public/sitemap.xml`
+2. `vite build` builds the SPA into `dist/`
+3. `postbuild` runs `scripts/prerender-seo.mjs`, which writes a static
+   `index.html` per route (title, meta, canonical, Open Graph, JSON-LD, blog and
+   country page content) plus `dist/404.html`
 
-`vercel.json` includes a rewrite that sends every unknown URL to `/`, so
-client-side routes like `/about`, `/services`, `/contact` no longer return 404
-on hard refresh or deep link.
+Run `npm run build` locally before pushing to `main`.
 
-## 3. Environment variables
+## Serverless function
 
-If you use Lovable Cloud / Supabase, copy these from your Lovable project
-settings into Vercel → Project → Settings → Environment Variables:
+`api/send-email.ts` handles the contact, business and institute forms and sends
+mail through the Gmail API. Add these under Vercel → Project → Settings →
+Environment Variables (see `.env.example`):
 
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-- `VITE_SUPABASE_PROJECT_ID`
+- `GMAIL_CLIENT_ID`
+- `GMAIL_CLIENT_SECRET`
+- `GMAIL_REFRESH_TOKEN`
+- `GMAIL_SENDER`
+- `GMAIL_RECEIVER`
 
-Re-deploy after adding them.
+Redeploy after changing them.
 
-## 4. Custom domain
+## Geo redirects
 
-After the first successful deployment, add your domain under
-Vercel → Project → Settings → Domains.
+`middleware.ts` runs as Vercel Routing Middleware. On `/` it uses the
+`x-vercel-ip-country` header to send visitors from the UAE, Canada and the US to
+`/ae`, `/ca` and `/us`. `?region=ae|ca|us|global` overrides this and stores the
+choice in the `vx_region` cookie. Test it with `vercel dev`.
 
-## Note about server functions
+## Adding a page
 
-This template's server functions are tuned for the Cloudflare Worker runtime.
-The Vercel deployment above serves the app as a static SSG/SPA build. If you
-later need TanStack server functions on Vercel, switch the adapter in
-`vite.config.ts` to a Node/Vercel target — your current frontend will keep
-working as-is.
+1. Add the route file under `src/routes/`
+2. Add its URL to `SITEMAP_ROUTES` in `generate-sitemap.js`
+3. Add it to the route list in `scripts/prerender-seo.mjs` so it gets static HTML
