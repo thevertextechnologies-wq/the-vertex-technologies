@@ -31,6 +31,6 @@
   ],
   "crons": [{ "path": "/api/cron/attendance-exceptions", "schedule": "0 19 * * *" }],
   "functions": {
-    "api/portal.ts": { "maxDuration": 60 }
+    "api/portal.js": { "maxDuration": 60 }
   }
 }

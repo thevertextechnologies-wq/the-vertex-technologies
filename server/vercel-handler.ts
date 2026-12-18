@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handleNodeRequest } from "../server/node-adapter.js";
+import { handleNodeRequest } from "./node-adapter.js";
 
 /**
  * Vercel function for the private workspace. vercel.json rewrites every
