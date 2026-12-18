@@ -1,14 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "/api/portal?__route=v1/:path*" },
+    { "source": "/api/cron/:path*", "destination": "/api/portal?__route=cron/:path*" },
+    { "source": "/api/(.*)", "destination": "/api/$1" },
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/:page(login|forgot-password|reset-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
+      "destination": "/portal"
+    },
+    {
+      "source": "/:page(academy|settings|people|tasks|tickets)/:rest*",
+      "destination": "/portal"
     }
-  ]
+  ],
+  "headers": [
+    {
+      "source": "/:page(login|forgot-password|reset-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/portal",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
+  ],
+  "crons": [{ "path": "/api/cron/attendance-exceptions", "schedule": "0 19 * * *" }],
+  "functions": {
+    "api/portal.ts": { "maxDuration": 60 }
+  }
 }

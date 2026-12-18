@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ChevronDown, ArrowUpRight, Bot, LineChart, Compass, Workflow, Building2, Sparkles, MessageSquare, Moon, Sun } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowUpRight, Bot, LineChart, Compass, Workflow, Building2, Sparkles, MessageSquare, Moon, Sun, LogIn } from "lucide-react";
 import logo from "@/assets/vertex-logo.png";
 import svcAi from "@/assets/svc-ai.jpg";
 import svcMarketing from "@/assets/svc-marketing.jpg";
@@ -225,28 +225,14 @@ export default function Navbar() {
           >
             {theme === "dark" ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
           </button>
-          <div className="hidden lg:flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs font-semibold">
-            {(
-              [
-                { code: "global", label: "Global", to: "/?region=global" },
-                { code: "ae", label: "UAE", to: "/ae?region=ae" },
-                { code: "ca", label: "CA", to: "/ca?region=ca" },
-                { code: "us", label: "US", to: "/us?region=us" },
-              ] as const
-            ).map((r) => (
-              <a
-                key={r.code}
-                href={r.to}
-                className={`rounded-full px-2 py-0.5 transition-colors ${
-                  activeRegion === r.code
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {r.label}
-              </a>
-            ))}
-          </div>
+          {/* Workspace sign-in (separate app; full page load). Accounts are created by invitation. */}
+          <a
+            href="/login"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-[15px] font-bold text-foreground transition hover:bg-muted"
+          >
+            <LogIn className="h-4 w-4" />
+            Login
+          </a>
           <Link
             to="/contact"
             className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-[15px] font-bold text-white transition-all hover:opacity-95 hover:-translate-y-0.5"
@@ -624,6 +610,13 @@ export default function Navbar() {
               >
                 Contact Us
               </Link>
+              <a
+                href="/login"
+                className="mb-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border px-6 py-3.5 text-base font-semibold text-foreground"
+              >
+                <LogIn className="h-4 w-4" />
+                Login
+              </a>
             </div>
 
           </motion.div>

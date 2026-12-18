@@ -1,0 +1,1062 @@
+// The Vertex Technologies — workspace database (Prisma 7, Supabase PostgreSQL).
+// Single organization: every business table still carries companyId (one Vertex company row).
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../server/generated/prisma"
+  moduleFormat           = "esm"
+  runtime                = "nodejs"
+  importFileExtension    = "js"
+}
+
+// The connection URL lives in prisma.config.ts (Prisma 7).
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  EXITED
+}
+
+enum ShiftStatus {
+  SCHEDULED
+  PUBLISHED
+  CANCELLED
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EnrollmentStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseMaterialType {
+  VIDEO
+  DOCUMENT
+}
+
+enum JobDescriptionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AttendanceExceptionType {
+  UNSCHEDULED_ATTENDANCE
+  MISSING_CLOCK_OUT
+  OUTSIDE_SCHEDULE
+  EARLY_DEPARTURE
+  INCOMPLETE_ATTENDANCE
+}
+
+enum AttendanceExceptionStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum WorkScheduleMode {
+  FIXED
+  FLEXIBLE
+  ROTATING
+  UNSCHEDULED
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// ---------- Platform ----------
+
+model Company {
+  id           String   @id @default(cuid())
+  name         String
+  industry     String?
+  country      String   @default("Pakistan")
+  timezone     String   @default("Asia/Karachi")
+  currency     String   @default("PKR")
+  plan         String   @default("TRIAL")
+  // Modules an owner/admin has switched off, e.g. {"academy": false}. A missing key means on.
+  featureFlags Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  locations                 Location[]
+  departments               Department[]
+  users                     User[]
+  memberships               OrganizationMember[]
+  invitations               Invitation[]
+  employees                 Employee[]
+  shifts                    Shift[]
+  attendance                Attendance[]
+  leaves                    LeaveRequest[]
+  courses                   Course[]
+  enrollments               Enrollment[]
+  courseMaterials           CourseMaterial[]
+  courseEnrollments         CourseEnrollment[]
+  posts                     Post[]
+  reviews                   Review[]
+  goals                     Goal[]
+  aiLogs                    AiLog[]
+  auditLogs                 AuditLog[]
+  documents                 EmployeeDocument[]
+  jobDescriptions           JobDescription[]
+  balances                  LeaveBalance[]
+  cycles                    ReviewCycle[]
+  suggestions               Suggestion[]
+  rules                     AutomationRule[]
+  agentActions              AgentAction[]
+  taskBoards                TaskBoard[]
+  taskCards                 TaskCard[]
+  chatRooms                 ChatRoom[]
+  chatMessages              ChatMessage[]
+  tickets                   Ticket[]
+  attendanceExceptions      AttendanceException[]
+  workSchedules             WorkSchedule[]
+  defaultWorkScheduleId     String?
+  defaultWorkSchedule       WorkSchedule?              @relation("CompanyDefaultWorkSchedule", fields: [defaultWorkScheduleId], references: [id], onDelete: SetNull)
+  attendancePolicies        AttendancePolicy[]
+  defaultAttendancePolicyId String?
+  defaultAttendancePolicy   AttendancePolicy?          @relation("CompanyDefaultAttendancePolicy", fields: [defaultAttendancePolicyId], references: [id], onDelete: SetNull)
+}
+
+model Location {
+  id               String            @id @default(cuid())
+  companyId        String
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name             String
+  city             String?
+  address          String?
+  latitude         Float?
+  longitude        Float?
+  radiusM          Int               @default(150) // geofence radius for GPS clock-in
+  employees        Employee[]
+  shifts           Shift[]
+  managers         ManagerScope[]
+  createdAt        DateTime          @default(now())
+
+  @@index([companyId])
+}
+
+model Department {
+  id        String     @id @default(cuid())
+  companyId String
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  employees Employee[]
+
+  @@index([companyId])
+}
+
+model User {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  name                       String?
+  email                      String    @unique
+  passwordHash               String
+  role                       Role      @default(EMPLOYEE)
+  isActive                   Boolean   @default(true)
+  lastLoginAt                DateTime?
+  emailVerifiedAt            DateTime?
+  verificationTokenHash      String?   @unique
+  verificationTokenExpiresAt DateTime?
+  passwordResetTokenHash     String?   @unique
+  passwordResetExpiresAt     DateTime?
+  avatarUrl                  String?
+  avatarPath             String?
+
+  employees                    Employee[]
+  scopes                       ManagerScope[]
+  auditLogs                    AuditLog[]
+  sessions                     AuthSession[]
+  memberships                  OrganizationMember[]
+  sentInvitations              Invitation[]          @relation("InvitationInviter")
+  acceptedInvitations          Invitation[]          @relation("InvitationAccepter")
+  createdCourses               Course[]              @relation("CourseCreator")
+  uploadedCourseMaterials      CourseMaterial[]      @relation("CourseMaterialUploader")
+  courseEnrollments            CourseEnrollment[]
+  taskBoardsCreated            TaskBoard[]           @relation("TaskBoardCreator")
+  taskBoardMemberships         TaskBoardMember[]
+  taskCardMemberships          TaskCardMember[]
+  tasksCreated                 TaskCard[]            @relation("TaskCreator")
+  chatRoomsCreated             ChatRoom[]            @relation("ChatRoomCreator")
+  chatMemberships              ChatMember[]
+  chatMessages                 ChatMessage[]         @relation("ChatSender")
+  ticketsCreated               Ticket[]              @relation("TicketCreator")
+  ticketsAssigned              Ticket[]              @relation("TicketAssignee")
+  ticketComments               TicketComment[]       @relation("TicketCommentAuthor")
+  resolvedAttendanceExceptions AttendanceException[]
+
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// Database-backed sessions allow logout and password changes to revoke tokens.
+
+model AuthSession {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  activeMembershipId String?
+  activeMembership   OrganizationMember? @relation("ActiveMembershipSessions", fields: [activeMembershipId], references: [id], onDelete: SetNull)
+
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@index([activeMembershipId])
+}
+
+model OrganizationMember {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  role     Role    @default(EMPLOYEE)
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions AuthSession[] @relation("ActiveMembershipSessions")
+
+  @@unique([userId, companyId])
+  @@index([companyId, role])
+  @@index([userId, isActive])
+}
+
+model Invitation {
+  id String @id @default(cuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  email String
+  role  Role
+
+  tokenHash String @unique
+
+  invitedByUserId String?
+  invitedBy       User?   @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+
+  acceptedByUserId String?
+  acceptedBy       User?   @relation("InvitationAccepter", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId, email])
+  @@index([companyId, createdAt])
+  @@index([expiresAt])
+}
+
+// Which branches a MANAGER may see and act on. OWNER and ADMIN ignore this table.
+model ManagerScope {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, locationId])
+  @@index([locationId])
+}
+
+// Every sensitive change: role changes, salary edits, approvals, deletes, AI agent actions.
+model AuditLog {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // e.g. leave.approve, user.role.change
+  entity    String // e.g. LeaveRequest
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// ---------- HR ----------
+
+model Employee {
+  id                   String                     @id @default(cuid())
+  companyId            String
+  company              Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId               String?
+  user                 User?                      @relation(fields: [userId], references: [id])
+  firstName            String
+  lastName             String
+  email                String?
+  phone                String?
+  jobTitle             String?
+  locationId           String?
+  location             Location?                  @relation(fields: [locationId], references: [id])
+  workScheduleId       String?
+  workSchedule         WorkSchedule?              @relation(fields: [workScheduleId], references: [id], onDelete: SetNull)
+  attendancePolicyId   String?
+  attendancePolicy     AttendancePolicy?          @relation(fields: [attendancePolicyId], references: [id], onDelete: SetNull)
+  departmentId         String?
+  department           Department?                @relation(fields: [departmentId], references: [id])
+  managerId            String?
+  manager              Employee?                  @relation("Reports", fields: [managerId], references: [id])
+  reports              Employee[]                 @relation("Reports")
+  hireDate             DateTime                   @default(now())
+  monthlySalary        Int? // in Company.currency; OWNER/ADMIN only
+  status               EmploymentStatus           @default(ACTIVE)
+  shifts               Shift[]
+  attendance           Attendance[]
+  attendanceExceptions AttendanceException[]
+  leaves               LeaveRequest[]
+  enrollments          Enrollment[]
+  reviewsGiven         Review[]                   @relation("Reviewer")
+  reviewsGot           Review[]                   @relation("Reviewee")
+  goals                Goal[]
+  documents            EmployeeDocument[]
+  jobDescription       JobDescription?
+  balances             LeaveBalance[]
+  postReads            PostRead[]
+  comments             Comment[]
+  posts                Post[]
+  createdAt            DateTime                   @default(now())
+
+  @@unique([userId, companyId])
+  @@index([companyId])
+}
+
+model JobDescription {
+  id                      String               @id @default(cuid())
+  companyId               String
+  company                 Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId              String               @unique
+  employee                Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title                   String
+  summary                 String?
+  responsibilities        String?
+  qualifications          String?
+  requiredSkills          String?
+  experienceRequirements  String?
+  performanceExpectations String?
+  status                  JobDescriptionStatus @default(DRAFT)
+  publishedAt             DateTime?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+
+  @@index([companyId])
+  @@index([companyId, status])
+}
+
+model LeaveRequest {
+  id         String      @id @default(cuid())
+  companyId  String
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type       String // Annual, Sick, Casual, Unpaid
+  startDate  DateTime
+  endDate    DateTime
+  reason     String?
+  status     LeaveStatus @default(PENDING)
+  createdAt  DateTime    @default(now())
+
+  @@index([companyId, status])
+}
+
+model LeaveBalance {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type       String // Annual, Sick, Casual
+  year       Int
+  allowed    Int // days
+  used       Int      @default(0)
+
+  @@unique([employeeId, type, year])
+  @@index([companyId])
+}
+
+model EmployeeDocument {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  kind       String // CNIC copy, Contract, Medical, Certificate
+  fileUrl    String // object storage key, never a public link
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId])
+}
+
+model WorkSchedule {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  mode        WorkScheduleMode @default(FIXED)
+
+  // Used by FLEXIBLE schedules
+  expectedWeeklyMinutes Int?
+
+  isActive Boolean @default(true)
+
+  days                WorkScheduleDay[]
+  employees           Employee[]
+  defaultForCompanies Company[]         @relation("CompanyDefaultWorkSchedule")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, name])
+  @@index([companyId, isActive])
+}
+
+model WorkScheduleDay {
+  id             String       @id @default(cuid())
+  workScheduleId String
+  workSchedule   WorkSchedule @relation(fields: [workScheduleId], references: [id], onDelete: Cascade)
+
+  weekday      Weekday
+  isWorkingDay Boolean @default(true)
+  startTime    String?
+  endTime      String?
+  breakMinutes Int     @default(0)
+
+  @@unique([workScheduleId, weekday])
+}
+
+model AttendancePolicy {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  name                       String
+  gracePeriodMinutes         Int     @default(5)
+  earlyDepartureGraceMinutes Int     @default(0)
+  isActive                   Boolean @default(true)
+
+  employees           Employee[]
+  defaultForCompanies Company[]  @relation("CompanyDefaultAttendancePolicy")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, name])
+  @@index([companyId, isActive])
+}
+
+// ---------- Scheduler & Attendance ----------
+
+model Shift {
+  id                   String                @id @default(cuid())
+  companyId            String
+  company              Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId           String?
+  employee             Employee?             @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  locationId           String
+  location             Location              @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  role                 String?
+  startsAt             DateTime
+  endsAt               DateTime
+  status               ShiftStatus           @default(PUBLISHED)
+  notes                String?
+  attendance           Attendance[]
+  createdAt            DateTime              @default(now())
+  attendanceExceptions AttendanceException[]
+
+  @@index([companyId, startsAt])
+}
+
+model Attendance {
+  id               String                @id @default(cuid())
+  companyId        String
+  company          Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId       String
+  employee         Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shiftId          String?
+  shift            Shift?                @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  clockIn          DateTime
+  clockOut         DateTime?
+  inLat            Float?
+  inLng            Float?
+  minutesLate      Int                   @default(0)
+  source           String                @default("web") // web | mobile | kiosk
+  createdAt        DateTime              @default(now())
+  exceptions       AttendanceException[]
+
+  @@index([companyId, clockIn])
+}
+
+model AttendanceException {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  attendanceId String?
+  attendance   Attendance? @relation(fields: [attendanceId], references: [id], onDelete: SetNull)
+
+  shiftId String?
+  shift   Shift?  @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  type        AttendanceExceptionType
+  status      AttendanceExceptionStatus @default(OPEN)
+  description String?
+  dedupeKey   String?
+
+  occurredAt DateTime @default(now())
+
+  resolvedByUserId String?
+  resolvedByUser   User?     @relation(fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+  resolvedAt       DateTime?
+  resolutionNote   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, dedupeKey])
+  @@index([companyId, status, createdAt])
+  @@index([companyId, employeeId, createdAt])
+}
+
+
+model Course {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  category    String?
+  passScore   Int          @default(70)
+  status      CourseStatus @default(PUBLISHED)
+
+  createdByUserId String?
+  createdBy       User?   @relation("CourseCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  lessons         Lesson[]
+  questions       QuizQuestion[]
+  enrollments     Enrollment[]
+  userEnrollments CourseEnrollment[]
+  materials       CourseMaterial[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([id, companyId])
+  @@index([companyId, status])
+}
+
+model Lesson {
+  id       String @id @default(cuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  order           Int
+  title           String
+  content         String
+  durationMinutes Int    @default(0)
+
+  materials CourseMaterial[]
+
+  @@unique([id, courseId])
+  @@index([courseId, order])
+}
+
+model QuizQuestion {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  question     String
+  options      String[]
+  correctIndex Int
+}
+
+model Enrollment {
+  id                   String           @id @default(cuid())
+  companyId            String
+  company              Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  courseId             String
+  course               Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  employeeId           String
+  employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  status               EnrollmentStatus @default(NOT_STARTED)
+  progress             Int              @default(0)
+  score                Int?
+  dueDate              DateTime?
+  completedAt          DateTime?
+  certificateExpiresAt DateTime?
+
+  @@unique([courseId, employeeId])
+  @@index([companyId])
+}
+
+// Progress for any company member, whether or not they have an Employee profile.
+
+model CourseEnrollment {
+  id String @id @default(cuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  courseId String
+  course   Course @relation(fields: [courseId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status             EnrollmentStatus @default(NOT_STARTED)
+  progress           Int              @default(0)
+  completedLessonIds String[]         @default([])
+  score              Int?
+  completedAt        DateTime?
+  lastAccessedAt     DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([courseId, userId])
+  @@index([companyId, userId])
+  @@index([companyId, courseId])
+}
+
+// Videos and documents stored in Supabase Storage; metadata and ownership stored in PostgreSQL.
+model CourseMaterial {
+  id String @id @default(cuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  courseId String
+  course   Course @relation(fields: [courseId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  lessonId String?
+  lesson   Lesson? @relation(fields: [lessonId, courseId], references: [id, courseId], onDelete: Cascade)
+
+  uploadedByUserId String
+  uploadedBy       User   @relation("CourseMaterialUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+
+  type               CourseMaterialType
+  title              String
+  originalFilename   String?
+  storagePath String
+  resourceType       String
+  secureUrl          String
+  format             String?
+  mimeType           String?
+  fileSize           Int?
+  durationSeconds    Int?
+  createdAt          DateTime           @default(now())
+
+  @@unique([companyId, storagePath])
+  @@index([companyId, courseId])
+  @@index([lessonId])
+}
+
+// ---------- News & Communication ----------
+
+model Post {
+  id         String     @id @default(cuid())
+  companyId  String
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     Employee?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  title      String
+  body       String
+  locationId String? // null = whole company
+  mustAck    Boolean    @default(false)
+  pinned     Boolean    @default(false)
+  reads      PostRead[]
+  comments   Comment[]
+  createdAt  DateTime   @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+model PostRead {
+  id             String    @id @default(cuid())
+  postId         String
+  post           Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  employeeId     String
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  readAt         DateTime  @default(now())
+  acknowledgedAt DateTime?
+
+  @@unique([postId, employeeId])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  postId     String
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  body       String
+  createdAt  DateTime @default(now())
+}
+
+// ---------- Feedback & Reviews ----------
+
+model Review {
+  id           String       @id @default(cuid())
+  companyId    String
+  company      Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  reviewerId   String
+  reviewer     Employee     @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  revieweeId   String
+  reviewee     Employee     @relation("Reviewee", fields: [revieweeId], references: [id], onDelete: Cascade)
+  cycleId      String?
+  cycle        ReviewCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  type         String       @default("PEER") // MANAGER | PEER | SELF | RECOGNITION
+  rating       Int // 1-5
+  strengths    String?
+  improvements String?
+  period       String? // e.g. 2026-Q4
+  createdAt    DateTime     @default(now())
+
+  @@index([companyId])
+}
+
+model Goal {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title      String
+  progress   Int       @default(0)
+  dueDate    DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId])
+}
+
+model ReviewCycle {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name       String
+  startsAt   DateTime
+  endsAt     DateTime
+  closedAt   DateTime?
+  isArchived Boolean   @default(false)
+  archivedAt DateTime?
+  reviews    Review[]
+
+  @@index([companyId])
+}
+
+// Confidential channel: no employee link on purpose, so it stays anonymous.
+model Suggestion {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  locationId String?
+  body       String
+  status     String   @default("NEW") // NEW | IN_REVIEW | CLOSED
+  createdAt  DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// ---------- AI ----------
+
+// No-code When -> Then rules (Automations screen).
+model AutomationRule {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  trigger   String // e.g. employee.called_in_sick
+  action    String // e.g. offer_open_shift
+  config    Json?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// Actions an AI agent proposes. Nothing runs until a human approves it.
+model AgentAction {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  agent       String // ROSTER | PAYROLL_CHECK | ONBOARDING | HR_HELPDESK
+  summary     String
+  payload     Json
+  locationId  String?
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED | DONE
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([companyId, status])
+}
+
+model AiLog {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  question  String
+  answer    String
+  provider  String // anthropic | rules
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+// Persistent rate-limit buckets for public API endpoints.
+model RateLimitBucket {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// ─────────────────────────── Tasks (Trello-style boards) ───────────────────────────
+
+/// Board columns, in order: To-do → Working → Completed → Revision (sent back for changes).
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  REVISION
+}
+
+enum WorkPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+/// A board belongs to one company; only its members (and owners/admins) can see it.
+model TaskBoard {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  createdById String?
+  createdBy   User?    @relation("TaskBoardCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members TaskBoardMember[]
+  cards   TaskCard[]
+
+  @@index([companyId, archived])
+}
+
+model TaskBoardMember {
+  id      String    @id @default(cuid())
+  boardId String
+  board   TaskBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addedAt DateTime  @default(now())
+
+  @@unique([boardId, userId])
+  @@index([userId])
+}
+
+model TaskCard {
+  id          String       @id @default(cuid())
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  boardId     String
+  board       TaskBoard    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      TaskStatus   @default(TODO)
+  priority    WorkPriority @default(MEDIUM)
+  createdById String?
+  createdBy   User?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  dueDate     DateTime?
+  /// [{ "text": "...", "done": false }] — drives progress while the card is in progress.
+  checklist   Json         @default("[]")
+  position    Float        @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  tickets Ticket[]
+  /// Everyone working on this card.
+  members TaskCardMember[]
+
+  @@index([boardId, status, position])
+  @@index([companyId, status])
+}
+
+model TaskCardMember {
+  id      String   @id @default(cuid())
+  cardId  String
+  card    TaskCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addedAt DateTime @default(now())
+
+  @@unique([cardId, userId])
+  @@index([userId])
+}
+
+// ─────────────────────────── Organisation chat ───────────────────────────
+
+enum ChatKind {
+  DIRECT
+  GROUP
+}
+
+/// One-to-one or group conversation inside one company. Only members can read it;
+/// the company owner can review all conversations (read-only, and the review is audited).
+model ChatRoom {
+  id            String   @id @default(cuid())
+  companyId     String
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  kind          ChatKind
+  name          String?
+  /// For DIRECT rooms: "<companyId>:<userA>:<userB>" (ids sorted) so a pair has one room.
+  directKey     String?  @unique
+  createdById   String?
+  createdBy     User?    @relation("ChatRoomCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  members  ChatMember[]
+  messages ChatMessage[]
+
+  @@index([companyId, lastMessageAt])
+}
+
+model ChatMember {
+  id         String    @id @default(cuid())
+  roomId     String
+  room       ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime?
+  joinedAt   DateTime  @default(now())
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  roomId    String
+  room      ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  senderId  String?
+  sender    User?    @relation("ChatSender", fields: [senderId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+  @@index([companyId, createdAt])
+}
+
+// ─────────────────────────── Tickets ───────────────────────────
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// Per-company running number shown as #12.
+  number      Int
+  title       String
+  description String
+  category    String       @default("General")
+  status      TicketStatus @default(OPEN)
+  priority    WorkPriority @default(MEDIUM)
+  createdById String?
+  createdBy   User?        @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  assigneeId  String?
+  assignee    User?        @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  taskCardId  String?
+  taskCard    TaskCard?    @relation(fields: [taskCardId], references: [id], onDelete: SetNull)
+  dueDate     DateTime?
+  resolvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  comments TicketComment[]
+
+  @@unique([companyId, number])
+  @@index([companyId, status])
+  @@index([assigneeId, status])
+  @@index([createdById])
+}
+
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation("TicketCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}

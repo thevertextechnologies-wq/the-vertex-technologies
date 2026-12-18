@@ -1,0 +1,1785 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Building2,
+  Check,
+  KeyRound,
+  MapPin,
+  Plug,
+  Shield,
+  Pencil,
+  Plus,
+  Users,
+  CalendarDays,
+  ChevronDown,
+  Power,
+} from "lucide-react";
+
+import { brand } from "@portal/config/brand";
+import { cn } from "@portal/lib/utils";
+import { GlassCard } from "@portal/components/ui/GlassCard";
+import { Badge, Button } from "@portal/components/ui/primitives";
+import { Field, Input, Select, Tabs, useToast } from "@portal/components/ui/kit";
+
+import {
+  formatAuditAction,
+  formatAuditEntity,
+  formatAuditField,
+  formatAuditValue,
+} from "@portal/lib/audit-log-utils";
+import { FeatureSettings } from "./FeatureSettings";
+import { AttendanceSettings } from "./AttendanceSettings";
+
+const tabs = [
+  { id: "company", label: "Company" },
+  { id: "branches", label: "Branches" },
+  { id: "attendance", label: "Attendance" },
+  { id: "roles", label: "Roles & access" },
+  { id: "invitations", label: "Invitations" },
+  { id: "integrations", label: "Integrations" },
+  { id: "features", label: "Features" },
+  { id: "audit-logs", label: "Audit Logs" },
+] as const;
+
+/** Tabs only owners and admins see: everything here needs admin rights on the server. */
+const managerTabs = new Set<string>(["attendance", "roles", "invitations", "integrations", "features", "audit-logs"]);
+
+type TabId = (typeof tabs)[number]["id"];
+
+type CompanyProfile = {
+  id: string;
+  name: string;
+  industry: string | null;
+  country: string;
+  timezone: string;
+  currency: string;
+  plan: string;
+  createdAt: string;
+};
+
+type Branch = {
+  id: string;
+  name: string;
+  city: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  radiusM: number;
+  createdAt: string;
+  _count: {
+    employees: number;
+    shifts: number;
+  };
+};
+
+type BranchForm = {
+  name: string;
+  city: string;
+  address: string;
+  radiusM: string;
+  latitude: string;
+  longitude: string;
+};
+
+type CompanyMember = {
+  id: string;
+  role: "OWNER" | "ADMIN" | "MANAGER" | "EMPLOYEE";
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    isActive: boolean;
+    emailVerifiedAt: string | null;
+    lastLoginAt: string | null;
+  };
+};
+
+type Invitation = {
+  id: string;
+  email: string;
+  role: "ADMIN" | "MANAGER" | "EMPLOYEE";
+  expiresAt: string;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  invitedBy: {
+    name: string | null;
+    email: string;
+  } | null;
+};
+
+type AuditLog = {
+  id: string;
+  userId: string | null;
+  action: string;
+  entity: string;
+  entityId: string;
+  before: unknown;
+  after: unknown;
+  createdAt: string;
+  user: {
+    name: string | null;
+    email: string;
+  } | null;
+};
+
+const emptyBranchForm: BranchForm = {
+  name: "",
+  city: "",
+  address: "",
+  radiusM: "150",
+  latitude: "",
+  longitude: "",
+};
+
+const perms = [
+  "View own shifts & payslips",
+  "Approve leave",
+  "Edit rosters",
+  "See salaries",
+  "Run payroll",
+  "Manage billing & roles",
+];
+
+const matrix: Record<string, boolean[]> = {
+  Employee: [true, false, false, false, false, false],
+  Manager: [true, true, true, false, false, false],
+  Admin: [true, true, true, true, true, false],
+  Owner: [true, true, true, true, true, true],
+};
+
+const integrations = [
+  { name: "WhatsApp Business", desc: "Briefs, reminders and approvals" },
+  { name: "Google Workspace", desc: "Single sign-on and calendars" },
+  { name: "QuickBooks / Odoo", desc: "Payroll journal export" },
+  { name: "POS (sales data)", desc: "Labour-to-sales analytics" },
+  { name: "Bank salary files", desc: "Bank & wallet payout exports" },
+];
+
+export function SettingsView({
+  canManage,
+  isOwner,
+  initialTab,
+}: {
+  canManage: boolean;
+  isOwner: boolean;
+  initialTab?: string;
+}) {
+  const toast = useToast();
+
+  const [tab, setTab] = useState<TabId>(() => {
+    const wanted = tabs.find((item) => item.id === initialTab);
+    return wanted && (canManage || !managerTabs.has(wanted.id)) ? wanted.id : "company";
+  });
+
+  const [profile, setProfile] = useState<CompanyProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(false);
+  const [branchSaving, setBranchSaving] = useState(false);
+  const [branchError, setBranchError] = useState("");
+  const [editingBranchId, setEditingBranchId] = useState<string | null>(null);
+  const [branchForm, setBranchForm] =
+    useState<BranchForm>(emptyBranchForm);
+  const [showBranchForm, setShowBranchForm] = useState(false);
+
+  const [members, setMembers] = useState<CompanyMember[]>([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState("");
+  const [updatingMemberId, setUpdatingMemberId] = useState<string | null>(null);
+  const [managerScopes, setManagerScopes] = useState<Record<string, string[]>>({});
+  const [managerScopesLoading, setManagerScopesLoading] = useState<string | null>(null);
+  const [managerScopesSaving, setManagerScopesSaving] = useState<string | null>(null);
+  const [managerScopesError, setManagerScopesError] = useState("");
+
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditLogsLoading, setAuditLogsLoading] = useState(false);
+  const [auditLogsError, setAuditLogsError] = useState("");
+  const [invitationActionId, setInvitationActionId] = useState<string | null>(null);
+  const [invitationsLoading, setInvitationsLoading] = useState(false);
+  const [invitationsError, setInvitationsError] = useState("");
+  const [invitationEmail, setInvitationEmail] = useState("");
+  const [invitationRole, setInvitationRole] =
+    useState<"ADMIN" | "MANAGER" | "EMPLOYEE">("EMPLOYEE");
+  const [invitationSaving, setInvitationSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCompany() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch("/api/v1/settings/company");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Could not load company settings.");
+        }
+
+        if (!cancelled) {
+          setProfile(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load company settings.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCompany();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+
+  useEffect(() => {
+    if (tab !== "branches" && tab !== "roles") return;
+
+    let cancelled = false;
+
+    async function loadBranches() {
+      try {
+        setBranchesLoading(true);
+        setBranchError("");
+
+        const response = await fetch("/api/v1/settings/branches");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Could not load branches.");
+        }
+
+        if (!cancelled) {
+          setBranches(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBranchError(
+            err instanceof Error ? err.message : "Could not load branches.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setBranchesLoading(false);
+        }
+      }
+    }
+
+    loadBranches();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== "roles" || !canManage) return;
+
+    let cancelled = false;
+
+    async function loadMembers() {
+      try {
+        setMembersLoading(true);
+        setMembersError("");
+
+        const response = await fetch("/api/v1/settings/members");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Could not load company members.");
+        }
+
+        if (!cancelled) {
+          setMembers(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setMembersError(
+            err instanceof Error ? err.message : "Could not load company members.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setMembersLoading(false);
+        }
+      }
+    }
+
+    loadMembers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, canManage]);
+
+
+  useEffect(() => {
+    if (tab !== "invitations" || !canManage) return;
+
+    let cancelled = false;
+
+    async function loadInvitations() {
+      try {
+        setInvitationsLoading(true);
+        setInvitationsError("");
+
+        const response = await fetch("/api/v1/settings/invitations");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Could not load invitations.");
+        }
+
+        if (!cancelled) {
+          setInvitations(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setInvitationsError(
+            err instanceof Error ? err.message : "Could not load invitations.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setInvitationsLoading(false);
+        }
+      }
+    }
+
+    loadInvitations();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, canManage]);
+
+  useEffect(() => {
+    if (tab !== "audit-logs" || !canManage) return;
+
+    let cancelled = false;
+
+    async function loadAuditLogs() {
+      try {
+        setAuditLogsLoading(true);
+        setAuditLogsError("");
+
+        const response = await fetch("/api/v1/settings/audit-logs");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Could not load audit logs.");
+        }
+
+        if (!cancelled) {
+          setAuditLogs(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setAuditLogsError(
+            err instanceof Error ? err.message : "Could not load audit logs.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setAuditLogsLoading(false);
+        }
+      }
+    }
+
+    loadAuditLogs();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, canManage]);
+
+
+  function updateField<K extends keyof CompanyProfile>(
+    key: K,
+    value: CompanyProfile[K],
+  ) {
+    setProfile((current) =>
+      current ? { ...current, [key]: value } : current,
+    );
+  }
+
+  async function saveCompany(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!profile || !canManage || saving) return;
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch("/api/v1/settings/company", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: profile.name,
+          industry: profile.industry,
+          country: profile.country,
+          timezone: profile.timezone,
+          currency: profile.currency,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || "Could not save company settings.");
+      }
+
+      setProfile(result);
+      toast("Company settings saved successfully.");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Could not save company settings.";
+
+      setError(message);
+      toast(message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function updateBranchField<K extends keyof BranchForm>(
+    key: K,
+    value: BranchForm[K],
+  ) {
+    setBranchForm((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  }
+
+  function startCreateBranch() {
+    setEditingBranchId(null);
+    setBranchForm(emptyBranchForm);
+    setBranchError("");
+    setShowBranchForm(true);
+  }
+
+  function startEditBranch(branch: Branch) {
+    setEditingBranchId(branch.id);
+    setBranchForm({
+      name: branch.name,
+      city: branch.city ?? "",
+      address: branch.address ?? "",
+      radiusM: String(branch.radiusM),
+      latitude: branch.latitude === null ? "" : String(branch.latitude),
+      longitude: branch.longitude === null ? "" : String(branch.longitude),
+    });
+    setBranchError("");
+    setShowBranchForm(true);
+  }
+
+  function cancelBranchForm() {
+    setShowBranchForm(false);
+    setEditingBranchId(null);
+    setBranchForm(emptyBranchForm);
+    setBranchError("");
+  }
+
+  async function saveBranch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!canManage || branchSaving) return;
+
+    const radiusM = Number(branchForm.radiusM);
+    const latitude =
+      branchForm.latitude.trim() === ""
+        ? null
+        : Number(branchForm.latitude);
+    const longitude =
+      branchForm.longitude.trim() === ""
+        ? null
+        : Number(branchForm.longitude);
+
+    if (!Number.isInteger(radiusM) || radiusM < 50 || radiusM > 5000) {
+      setBranchError("Geofence radius must be between 50 and 5000 metres.");
+      return;
+    }
+
+    if (
+      (latitude !== null && !Number.isFinite(latitude)) ||
+      (longitude !== null && !Number.isFinite(longitude))
+    ) {
+      setBranchError("Enter valid GPS coordinates.");
+      return;
+    }
+
+    if (
+      (latitude === null) !== (longitude === null) ||
+      (latitude !== null && (latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (longitude < -180 || longitude > 180))
+    ) {
+      setBranchError(
+        "Enter both valid latitude and longitude values, or leave both empty.",
+      );
+      return;
+    }
+
+    const payload = {
+      name: branchForm.name.trim(),
+      city: branchForm.city.trim() || null,
+      address: branchForm.address.trim() || null,
+      radiusM,
+      latitude,
+      longitude,
+    };
+
+    try {
+      setBranchSaving(true);
+      setBranchError("");
+
+      const isEditing = Boolean(editingBranchId);
+
+      const response = await fetch(
+        isEditing
+          ? `/api/v1/settings/branches/${editingBranchId}`
+          : "/api/v1/settings/branches",
+        {
+          method: isEditing ? "PATCH" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result?.error ||
+          (isEditing ? "Could not update branch." : "Could not create branch."),
+        );
+      }
+
+      if (isEditing) {
+        setBranches((current) =>
+          current.map((branch) =>
+            branch.id === result.id ? result : branch,
+          ),
+        );
+      } else {
+        setBranches((current) => [...current, result]);
+      }
+
+      toast(isEditing ? "Branch updated successfully." : "Branch created successfully.");
+      cancelBranchForm();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not save branch.";
+
+      setBranchError(message);
+      toast(message);
+    } finally {
+      setBranchSaving(false);
+    }
+  }
+
+  async function updateMemberRole(memberId: string, role: string) {
+    if (!isOwner || updatingMemberId) return;
+
+    const previousMembers = members;
+
+    try {
+      setUpdatingMemberId(memberId);
+
+      const response = await fetch(`/api/v1/settings/members/${memberId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || "Could not update member role.");
+      }
+
+      setMembers((current) =>
+        current.map((member) =>
+          member.id === memberId
+            ? { ...member, role: result.role }
+            : member,
+        ),
+      );
+
+      toast("Member role updated successfully.");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not update member role.";
+
+      setMembers(previousMembers);
+      toast(message);
+    } finally {
+      setUpdatingMemberId(null);
+    }
+  }
+
+  async function loadManagerBranches(memberId: string) {
+    if (managerScopesLoading) return;
+
+    try {
+      setManagerScopesLoading(memberId);
+      setManagerScopesError("");
+
+      const response = await fetch(
+        `/api/v1/settings/members/${memberId}/branches`,
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || "Could not load manager branches.");
+      }
+
+      setManagerScopes((current) => ({
+        ...current,
+        [memberId]: result.branches.map(
+          (branch: { id: string }) => branch.id,
+        ),
+      }));
+    } catch (err) {
+      setManagerScopesError(
+        err instanceof Error ? err.message : "Could not load manager branches.",
+      );
+    } finally {
+      setManagerScopesLoading(null);
+    }
+  }
+
+  function toggleManagerBranch(memberId: string, locationId: string) {
+    setManagerScopes((current) => {
+      const selected = current[memberId] ?? [];
+      const next = selected.includes(locationId)
+        ? selected.filter((id) => id !== locationId)
+        : [...selected, locationId];
+
+      return { ...current, [memberId]: next };
+    });
+  }
+
+  async function saveManagerBranches(memberId: string) {
+    if (managerScopesSaving) return;
+
+    try {
+      setManagerScopesSaving(memberId);
+      setManagerScopesError("");
+
+      const response = await fetch(
+        `/api/v1/settings/members/${memberId}/branches`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            locationIds: managerScopes[memberId] ?? [],
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || "Could not save manager branches.");
+      }
+
+      setManagerScopes((current) => ({
+        ...current,
+        [memberId]: result.locationIds,
+      }));
+
+      toast("Manager branch assignments saved.");
+    } catch (err) {
+      setManagerScopesError(
+        err instanceof Error ? err.message : "Could not save manager branches.",
+      );
+    } finally {
+      setManagerScopesSaving(null);
+    }
+  }
+
+  async function sendInvitation(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!canManage || invitationSaving) return;
+
+    try {
+      setInvitationSaving(true);
+      setInvitationsError("");
+
+      const response = await fetch("/api/v1/settings/invitations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: invitationEmail,
+          role: invitationRole,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || "Could not send invitation.");
+      }
+
+      setInvitationEmail("");
+      toast("Invitation sent successfully.");
+
+      const refreshResponse = await fetch("/api/v1/settings/invitations");
+      const refreshed = await refreshResponse.json();
+
+      if (!refreshResponse.ok) {
+        throw new Error(
+          refreshed?.error || "Invitation sent, but the list could not refresh.",
+        );
+      }
+
+      setInvitations(refreshed);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not send invitation.";
+
+      setInvitationsError(message);
+      toast(message);
+    } finally {
+      setInvitationSaving(false);
+    }
+  }
+
+
+  async function handleInvitationAction(
+    invitationId: string,
+    action: "resend" | "revoke",
+  ) {
+    if (!canManage || invitationActionId) return;
+
+    const invitation = invitations.find((item) => item.id === invitationId);
+
+    if (!invitation) return;
+
+    if (!isOwner && invitation.role === "ADMIN") {
+      toast("Only the company owner can manage administrator invitations.");
+      return;
+    }
+
+    try {
+      setInvitationActionId(invitationId);
+      setInvitationsError("");
+
+      const response = await fetch(
+        action === "resend"
+          ? `/api/v1/settings/invitations/${invitationId}/resend`
+          : `/api/v1/settings/invitations/${invitationId}`,
+        { method: action === "resend" ? "POST" : "PATCH" },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result?.error || `Could not ${action} invitation.`);
+      }
+
+      toast(
+        action === "resend"
+          ? "Invitation email resent successfully."
+          : "Invitation revoked successfully.",
+      );
+
+      const refreshResponse = await fetch("/api/v1/settings/invitations");
+      const refreshed = await refreshResponse.json();
+
+      if (!refreshResponse.ok) {
+        throw new Error(
+          refreshed?.error || "Action succeeded, but invitation history could not refresh.",
+        );
+      }
+
+      setInvitations(refreshed);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : `Could not ${action} invitation.`;
+
+      setInvitationsError(message);
+      toast(message);
+    } finally {
+      setInvitationActionId(null);
+    }
+  }
+
+
+  return (
+    <div className="space-y-4">
+      <Tabs
+        tabs={canManage ? tabs : tabs.filter((item) => !managerTabs.has(item.id))}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === "company" && (
+        <GlassCard
+          title="Company profile"
+          icon={<Building2 size={15} />}
+          delay={60}
+        >
+          {loading ? (
+            <p className="py-6 text-sm text-white/70">
+              Loading company profile...
+            </p>
+          ) : error && !profile ? (
+            <div className="space-y-3">
+              <p className="text-sm text-red-300">{error}</p>
+              <Button
+                variant="glass"
+                onClick={() => window.location.reload()}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : profile ? (
+            <form
+              className="grid gap-3 md:grid-cols-2"
+              onSubmit={saveCompany}
+            >
+              <Field label="Company name">
+                <Input
+                  value={profile.name}
+                  onChange={(e) => updateField("name", e.target.value)}
+                  disabled={!canManage || saving}
+                  required
+                  maxLength={120}
+                />
+              </Field>
+
+              <Field label="Industry">
+                <Select
+                  value={profile.industry ?? ""}
+                  onChange={(e) =>
+                    updateField("industry", e.target.value || null)
+                  }
+                  disabled={!canManage || saving}
+                >
+                  <option value="">Select industry</option>
+                  {[
+                    "Restaurants",
+                    "Retail",
+                    "Factory / Textile",
+                    "School",
+                    "Clinic",
+                    "BPO",
+                    "Security",
+                  ].map((industry) => (
+                    <option key={industry} value={industry}>
+                      {industry}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label="Country">
+                <Input
+                  value={profile.country}
+                  onChange={(e) => updateField("country", e.target.value)}
+                  disabled={!canManage || saving}
+                  required
+                  maxLength={80}
+                />
+              </Field>
+
+              <Field label="Time zone">
+                <Input
+                  value={profile.timezone}
+                  onChange={(e) => updateField("timezone", e.target.value)}
+                  disabled={!canManage || saving}
+                  required
+                />
+              </Field>
+
+              <Field label="Currency">
+                <Input
+                  value={profile.currency}
+                  onChange={(e) =>
+                    updateField("currency", e.target.value.toUpperCase())
+                  }
+                  disabled={!canManage || saving}
+                  required
+                  maxLength={3}
+                />
+              </Field>
+
+              <div className="md:col-span-2">
+                <p className="text-xs text-white/65">
+                  Subscription plan: {profile.plan}
+                </p>
+              </div>
+
+              {error && (
+                <p className="md:col-span-2 text-sm text-red-300">
+                  {error}
+                </p>
+              )}
+
+              {canManage ? (
+                <div className="md:col-span-2">
+                  <Button
+                    variant="gold"
+                    type="submit"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving..." : "Save changes"}
+                  </Button>
+                </div>
+              ) : (
+                <p className="md:col-span-2 text-xs text-white/65">
+                  Only company owners and administrators can edit company
+                  profile settings.
+                </p>
+              )}
+            </form>
+          ) : null}
+        </GlassCard>
+      )}
+
+      {tab === "branches" && (
+        <GlassCard
+          title="Branches & geofences"
+          icon={<MapPin size={15} />}
+          delay={60}
+        >
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-white/90">
+                  Manage your company locations and attendance geofence settings.
+                </p>
+                <p className="mt-1 text-xs text-white/60">
+                  {branches.length} branch{branches.length === 1 ? "" : "es"} registered
+                </p>
+              </div>
+
+              {canManage && (
+                <Button
+                  variant="gold"
+                  type="button"
+                  onClick={startCreateBranch}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Plus size={15} />
+                    Add branch
+                  </span>
+                </Button>
+              )}
+            </div>
+
+            {branchError && !showBranchForm && (
+              <div className="rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-sm text-red-300">
+                {branchError}
+              </div>
+            )}
+
+            {showBranchForm && (
+              <form
+                onSubmit={saveBranch}
+                className="space-y-4 rounded-xl border border-white/10 bg-white/[0.03] p-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-medium text-white">
+                    {editingBranchId ? "Edit branch" : "Create branch"}
+                  </h3>
+                  <Badge>{editingBranchId ? "Editing" : "New branch"}</Badge>
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Field label="Branch name">
+                    <Input
+                      value={branchForm.name}
+                      onChange={(e) =>
+                        updateBranchField("name", e.target.value)
+                      }
+                      placeholder="e.g. Gulberg"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      disabled={branchSaving}
+                    />
+                  </Field>
+
+                  <Field label="City">
+                    <Input
+                      value={branchForm.city}
+                      onChange={(e) =>
+                        updateBranchField("city", e.target.value)
+                      }
+                      placeholder="e.g. Lahore"
+                      maxLength={100}
+                      disabled={branchSaving}
+                    />
+                  </Field>
+
+                  <div className="md:col-span-2">
+                    <Field label="Address">
+                      <Input
+                        value={branchForm.address}
+                        onChange={(e) =>
+                          updateBranchField("address", e.target.value)
+                        }
+                        placeholder="Street, area, building..."
+                        maxLength={250}
+                        disabled={branchSaving}
+                      />
+                    </Field>
+                  </div>
+
+                  <Field label="Geofence radius (metres)">
+                    <Input
+                      type="number"
+                      min={50}
+                      max={5000}
+                      step={1}
+                      value={branchForm.radiusM}
+                      onChange={(e) =>
+                        updateBranchField("radiusM", e.target.value)
+                      }
+                      required
+                      disabled={branchSaving}
+                    />
+                  </Field>
+
+                  <div className="md:col-span-2">
+                    <p className="mb-2 text-xs font-medium text-white/70">
+                      GPS coordinates (optional)
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="Latitude">
+                        <Input
+                          type="number"
+                          step="any"
+                          min={-90}
+                          max={90}
+                          value={branchForm.latitude}
+                          onChange={(e) =>
+                            updateBranchField("latitude", e.target.value)
+                          }
+                          placeholder="31.5204"
+                          disabled={branchSaving}
+                        />
+                      </Field>
+
+                      <Field label="Longitude">
+                        <Input
+                          type="number"
+                          step="any"
+                          min={-180}
+                          max={180}
+                          value={branchForm.longitude}
+                          onChange={(e) =>
+                            updateBranchField("longitude", e.target.value)
+                          }
+                          placeholder="74.3587"
+                          disabled={branchSaving}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-white/60">
+                  Radius must be between 50 and 5000 metres. GPS coordinates
+                  must be entered together.
+                </p>
+
+                {branchError && (
+                  <p className="text-sm text-red-300">{branchError}</p>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="gold"
+                    type="submit"
+                    disabled={branchSaving}
+                  >
+                    {branchSaving
+                      ? "Saving..."
+                      : editingBranchId
+                        ? "Save branch"
+                        : "Create branch"}
+                  </Button>
+
+                  <Button
+                    variant="glass"
+                    type="button"
+                    onClick={cancelBranchForm}
+                    disabled={branchSaving}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            )}
+
+            {branchesLoading ? (
+              <p className="py-8 text-center text-sm text-white/65">
+                Loading branches...
+              </p>
+            ) : branches.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 py-10 text-center">
+                <MapPin size={25} className="mx-auto text-white/60" />
+                <p className="mt-3 text-sm text-white/70">
+                  No branches have been created yet.
+                </p>
+                {canManage && (
+                  <p className="mt-1 text-xs text-white/60">
+                    Use Add branch to register your first location.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {branches.map((branch) => (
+                  <div
+                    key={branch.id}
+                    className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <div className="rounded-lg bg-gold-400/10 p-2 text-gold-700">
+                          <MapPin size={18} />
+                        </div>
+
+                        <div className="min-w-0">
+                          <h3 className="font-medium text-white">
+                            {branch.name}
+                          </h3>
+                          <p className="mt-1 text-xs text-white/65">
+                            {[branch.city, branch.address]
+                              .filter(Boolean)
+                              .join(" · ") || "No address provided"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {canManage && (
+                        <Button
+                          variant="glass"
+                          type="button"
+                          onClick={() => startEditBranch(branch)}
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <Pencil size={13} />
+                            Edit
+                          </span>
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <div className="rounded-lg bg-white/[0.035] p-3">
+                        <div className="flex items-center gap-2 text-xs text-white/65">
+                          <Users size={13} />
+                          Employees
+                        </div>
+                        <p className="mt-1 text-lg font-semibold text-white">
+                          {branch._count.employees}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg bg-white/[0.035] p-3">
+                        <div className="flex items-center gap-2 text-xs text-white/65">
+                          <CalendarDays size={13} />
+                          Shifts
+                        </div>
+                        <p className="mt-1 text-lg font-semibold text-white">
+                          {branch._count.shifts}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+                      <span className="text-xs text-white/65">
+                        Geofence radius
+                      </span>
+                      <Badge>{branch.radiusM} metres</Badge>
+                    </div>
+
+                    {branch.latitude !== null &&
+                      branch.longitude !== null && (
+                        <p className="mt-2 text-xs text-white/60">
+                          GPS: {branch.latitude}, {branch.longitude}
+                        </p>
+                      )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!canManage && (
+              <p className="text-xs text-white/60">
+                Only company owners and administrators can create or edit
+                branches.
+              </p>
+            )}
+
+            <p className="text-xs text-white/60">
+              Geofence radius is currently a stored branch setting. GPS
+              distance enforcement during clock-in has not yet been enabled.
+            </p>
+          </div>
+        </GlassCard>
+      )}
+
+
+      {tab === "roles" && (
+        <GlassCard
+          title="Roles & access"
+          icon={<Shield size={15} />}
+          delay={60}
+        >
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-white/80">
+                Manage roles assigned to members of this organization.
+              </p>
+              <p className="mt-1 text-xs text-white/60">
+                Role changes apply to this organization only.
+              </p>
+            </div>
+
+            {membersLoading ? (
+              <p className="py-8 text-center text-sm text-white/65">
+                Loading company members...
+              </p>
+            ) : membersError ? (
+              <div className="space-y-3 rounded-xl border border-red-400/15 bg-red-400/5 p-4">
+                <p className="text-sm text-red-300">{membersError}</p>
+                <Button
+                  variant="glass"
+                  onClick={() => setTab("company")}
+                >
+                  Close
+                </Button>
+              </div>
+            ) : members.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 py-10 text-center">
+                <Users size={25} className="mx-auto text-white/60" />
+                <p className="mt-3 text-sm text-white/70">
+                  No organization members found.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {members.map((member) => {
+                  const displayName =
+                    member.user.name?.trim() || member.user.email;
+
+                  const accountActive = member.user.isActive;
+                  const membershipActive = member.isActive;
+
+                  return (
+                    <div
+                      key={member.id}
+                      className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 md:flex-row md:items-center md:justify-between"
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <div className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-400/10 text-sm font-semibold text-gold-700">
+                          {displayName.charAt(0).toUpperCase()}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-white">
+                            {displayName}
+                          </p>
+                          <p className="truncate text-xs text-white/65">
+                            {member.user.email}
+                          </p>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Badge>
+                              {membershipActive
+                                ? "Membership active"
+                                : "Membership inactive"}
+                            </Badge>
+                            <Badge>
+                              {accountActive
+                                ? "Account active"
+                                : "Account disabled"}
+                            </Badge>
+                            {!member.user.emailVerifiedAt && (
+                              <Badge>Email unverified</Badge>
+                            )}
+                          </div>
+
+                          <p className="mt-2 text-xs text-white/60">
+                            Last login:{" "}
+                            {member.user.lastLoginAt
+                              ? new Date(member.user.lastLoginAt).toLocaleString()
+                              : "Never"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-full shrink-0 md:w-48">
+                        <Field label="Organization role">
+                          {isOwner && member.role !== "OWNER" && membershipActive ? (
+                            <Select
+                              value={member.role}
+                              disabled={updatingMemberId === member.id}
+                              onChange={(event) =>
+                                updateMemberRole(member.id, event.target.value)
+                              }
+                            >
+                              <option value="EMPLOYEE">Employee</option>
+                              <option value="MANAGER">Manager</option>
+                              <option value="ADMIN">Admin</option>
+                            </Select>
+                          ) : (
+                            <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/90">
+                              {member.role}
+                              {member.role === "OWNER" && (
+                                <span className="ml-2 text-xs text-gold-700">
+                                  Protected
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </Field>
+                        {updatingMemberId === member.id && (
+                          <p className="mt-1 text-xs text-white/60">
+                            Updating role...
+                          </p>
+                        )}
+
+                        {canManage &&
+                          member.role === "MANAGER" &&
+                          membershipActive &&
+                          accountActive && (
+                            <div className="mt-4 border-t border-white/10 pt-4">
+                              <p className="mb-2 text-sm font-medium text-white">
+                                Assigned branches
+                              </p>
+
+                              {managerScopes[member.id] === undefined ? (
+                                <Button
+                                  type="button"
+                                  variant="gold"
+                                  disabled={managerScopesLoading !== null}
+                                  onClick={() => loadManagerBranches(member.id)}
+                                >
+                                  {managerScopesLoading === member.id
+                                    ? "Loading..."
+                                    : "Manage branches"}
+                                </Button>
+                              ) : (
+                                <>
+                                  {branchesLoading ? (
+                                    <p className="text-xs text-white/65">
+                                      Loading company branches...
+                                    </p>
+                                  ) : branches.length === 0 ? (
+                                    <p className="text-xs text-white/65">
+                                      No branches available. Add branches first.
+                                    </p>
+                                  ) : (
+                                    <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-white/10 p-3">
+                                      {branches.map((branch) => (
+                                        <label
+                                          key={branch.id}
+                                          className="flex cursor-pointer items-center gap-2 text-sm text-white/90"
+                                        >
+                                          <input
+                                            type="checkbox"
+                                            checked={managerScopes[member.id]?.includes(branch.id) ?? false}
+                                            disabled={managerScopesSaving === member.id}
+                                            onChange={() =>
+                                              toggleManagerBranch(member.id, branch.id)
+                                            }
+                                            className="accent-gold-400"
+                                          />
+                                          <span>
+                                            {branch.name}
+                                            {branch.city ? ` · ${branch.city}` : ""}
+                                          </span>
+                                        </label>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <Button
+                                      type="button"
+                                      disabled={
+                                        managerScopesSaving !== null ||
+                                        branchesLoading
+                                      }
+                                      onClick={() => saveManagerBranches(member.id)}
+                                    >
+                                      {managerScopesSaving === member.id
+                                        ? "Saving..."
+                                        : "Save assignments"}
+                                    </Button>
+                                  </div>
+                                </>
+                              )}
+
+                              {managerScopesError && (
+                                <p className="mt-2 text-xs text-red-400">
+                                  {managerScopesError}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {!isOwner && (
+              <p className="text-xs text-white/60">
+                Only the company owner can change organization member roles.
+              </p>
+            )}
+
+            <p className="flex items-center gap-2 text-xs text-white/60">
+              <KeyRound size={13} />
+              2FA / OTP and SSO for Enterprise are on the roadmap.
+            </p>
+          </div>
+        </GlassCard>
+      )}
+
+
+      {tab === "invitations" && (
+        <GlassCard
+          title="Organization invitations"
+          icon={<Users size={15} />}
+          delay={60}
+        >
+          <div className="space-y-5">
+            <div>
+              <p className="text-sm text-white/80">
+                Invite people to join this organization by email.
+              </p>
+              <p className="mt-1 text-xs text-white/60">
+                Invitations expire after 7 days. Each invitation can only be accepted once.
+              </p>
+            </div>
+
+            <form
+              onSubmit={sendInvitation}
+              className="grid gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 md:grid-cols-[1fr_180px_auto] md:items-end"
+            >
+              <Field label="Email address">
+                <Input
+                  type="email"
+                  value={invitationEmail}
+                  onChange={(event) => setInvitationEmail(event.target.value)}
+                  placeholder="employee@company.com"
+                  required
+                  maxLength={254}
+                  disabled={invitationSaving}
+                />
+              </Field>
+
+              <Field label="Organization role">
+                <Select
+                  value={invitationRole}
+                  onChange={(event) =>
+                    setInvitationRole(
+                      event.target.value as "ADMIN" | "MANAGER" | "EMPLOYEE",
+                    )
+                  }
+                  disabled={invitationSaving}
+                >
+                  <option value="EMPLOYEE">Employee</option>
+                  <option value="MANAGER">Manager</option>
+                  {isOwner && <option value="ADMIN">Admin</option>}
+                </Select>
+              </Field>
+
+              <Button type="submit" disabled={invitationSaving}>
+                <span className="inline-flex items-center gap-2">
+                  <Plus size={15} />
+                  {invitationSaving ? "Sending..." : "Send invitation"}
+                </span>
+              </Button>
+            </form>
+
+            {invitationsError && (
+              <div className="rounded-xl border border-red-400/15 bg-red-400/5 p-3">
+                <p className="text-sm text-red-300">{invitationsError}</p>
+              </div>
+            )}
+
+            <div>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-white">
+                  Invitation history
+                </h3>
+                <Badge>{invitations.length} total</Badge>
+              </div>
+
+              {invitationsLoading ? (
+                <p className="py-8 text-center text-sm text-white/65">
+                  Loading invitations...
+                </p>
+              ) : invitations.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/10 py-10 text-center">
+                  <Users size={24} className="mx-auto text-white/60" />
+                  <p className="mt-3 text-sm text-white/70">
+                    No invitations have been sent yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {invitations.map((invitation) => {
+                    const status = invitation.acceptedAt
+                      ? "Accepted"
+                      : invitation.revokedAt
+                        ? "Revoked"
+                        : new Date(invitation.expiresAt) <= new Date()
+                          ? "Expired"
+                          : "Pending";
+
+                    return (
+                      <div
+                        key={invitation.id}
+                        className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <p className="break-all text-sm font-medium text-white">
+                            {invitation.email}
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Badge>{invitation.role}</Badge>
+                            <Badge>{status}</Badge>
+                          </div>
+                          <p className="mt-2 text-xs text-white/60">
+                            Invited{" "}
+                            {new Date(invitation.createdAt).toLocaleDateString()}
+                            {" · "}
+                            Expires{" "}
+                            {new Date(invitation.expiresAt).toLocaleDateString()}
+                          </p>
+                          {invitation.invitedBy && (
+                            <p className="mt-1 text-xs text-white/60">
+                              Sent by{" "}
+                              {invitation.invitedBy.name ||
+                                invitation.invitedBy.email}
+                            </p>
+                          )}
+                        </div>
+                        {(status === "Pending" || status === "Expired") &&
+                          (isOwner || invitation.role !== "ADMIN") && (
+                            <div className="flex shrink-0 flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                variant="glass"
+                                disabled={invitationActionId !== null}
+                                onClick={() =>
+                                  handleInvitationAction(invitation.id, "resend")
+                                }
+                              >
+                                {invitationActionId === invitation.id
+                                  ? "Processing..."
+                                  : "Resend"}
+                              </Button>
+
+                              <Button
+                                type="button"
+                                variant="glass"
+                                disabled={invitationActionId !== null}
+                                onClick={() =>
+                                  handleInvitationAction(invitation.id, "revoke")
+                                }
+                              >
+                                Revoke
+                              </Button>
+                            </div>
+                          )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </GlassCard>
+      )}
+
+      {tab === "attendance" && canManage && (
+        <GlassCard
+          title="Attendance settings"
+          icon={<CalendarDays size={15} />}
+        >
+          <AttendanceSettings canManage={canManage} />
+        </GlassCard>
+      )}
+
+      {tab === "integrations" && (
+        <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {integrations
+              .map((integration, index) => (
+                <GlassCard
+                  key={integration.name}
+                  delay={60 + index * 60}
+                  title={integration.name}
+                  icon={<Plug size={15} />}
+                >
+                  <p className="text-sm text-white/70">{integration.desc}</p>
+                  <Badge>Not configured</Badge>
+                </GlassCard>
+              ))}
+          </div>
+
+        </div>
+      )}
+
+      {tab === "features" && canManage && (
+        <GlassCard title="Features" icon={<Power size={15} />}>
+          <FeatureSettings />
+        </GlassCard>
+      )}
+
+      {tab === "audit-logs" && canManage && (
+        <GlassCard
+          title="Audit Logs"
+          icon={<Shield size={15} />}
+        >
+          <p className="mb-4 text-sm text-white/65">
+            Recent activity and changes across your workspace.
+            Showing the latest 100 records.
+          </p>
+
+          {auditLogsLoading ? (
+            <p className="text-sm text-white/65">Loading audit logs...</p>
+          ) : auditLogsError ? (
+            <p className="text-sm text-red-400">{auditLogsError}</p>
+          ) : auditLogs.length === 0 ? (
+            <p className="text-sm text-white/65">
+              No audit records found.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {auditLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="break-all text-sm font-semibold text-white">
+                        {formatAuditAction(log.action)}
+                      </p>
+                      <p className="mt-1 text-xs text-white/65">
+                        {log.user?.name || log.user?.email || "System"}
+                        {" · "}
+                        {formatAuditEntity(log.entity)}
+                        {" · "}
+                        ID: {log.entityId}
+                      </p>
+                    </div>
+
+                    <span className="shrink-0 text-xs text-white/60">
+                      {new Date(log.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+
+                  {(log.before !== null || log.after !== null) && (
+                    <div className="mt-3 grid gap-3 md:grid-cols-2">
+                      {(
+                        [
+                          { label: "Before", value: log.before },
+                          { label: "After", value: log.after },
+                        ] as const
+                      ).map(({ label, value }) => {
+                        if (value === null) return null;
+
+                        const entries =
+                          typeof value === "object" && !Array.isArray(value)
+                            ? Object.entries(value as Record<string, unknown>)
+                            : [["Details", value] as [string, unknown]];
+
+                        return (
+                          <div
+                            key={label}
+                            className="rounded-lg border border-white/10 bg-white/5 p-3"
+                          >
+                            <p className="mb-2 text-xs font-semibold text-white/70">
+                              {label}
+                            </p>
+
+                            <div className="space-y-2">
+                              {entries.map(([field, fieldValue]) => (
+                                <div
+                                  key={field}
+                                  className="flex flex-col gap-1 border-b border-white/5 pb-2 last:border-0 last:pb-0 sm:flex-row sm:justify-between"
+                                >
+                                  <span className="text-xs text-white/65">
+                                    {formatAuditField(field)}
+                                  </span>
+
+                                  <span className="break-words text-xs font-medium text-white/90 sm:text-right">
+                                    {formatAuditValue(fieldValue, field)}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <details className="mt-3 border-t border-white/10 pt-2">
+                              <summary className="cursor-pointer text-xs text-white/60 hover:text-white/80">
+                                View raw data
+                              </summary>
+
+                              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-white/5 p-3 text-xs text-white/70">
+                                {JSON.stringify(value, null, 2)}
+                              </pre>
+                            </details>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </GlassCard>
+      )}
+      <p className="text-center text-xs text-white/60">
+        {brand.product} · {brand.company}
+      </p>
+    </div>
+  );
+}
