@@ -1,5 +1,6 @@
 # Logs
 logs
+!server/api/v1/chat/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
