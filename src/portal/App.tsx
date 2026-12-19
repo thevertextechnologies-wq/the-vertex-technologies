@@ -15,6 +15,7 @@ const routes: [string, Match][] = [
   ["/login", { title: "Sign in", auth: true, render: () => <Auth.LoginPage /> }],
   ["/forgot-password", { title: "Forgot password", auth: true, render: () => <Auth.ForgotPasswordPage /> }],
   ["/reset-password", { title: "Reset password", auth: true, render: () => <Auth.ResetPasswordPage /> }],
+  ["/change-password", { title: "Change password", auth: true, render: () => <Auth.ChangePasswordPage /> }],
   ["/verify-email", { title: "Verify your email", auth: true, render: () => <Auth.VerifyEmailPage /> }],
   ["/accept-invitation", { title: "Accept invitation", auth: true, render: () => <Auth.AcceptInvitationPage /> }],
   ["/dashboard", { title: "Command Centre", render: () => <W.DashboardPage /> }],

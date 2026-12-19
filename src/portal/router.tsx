@@ -21,6 +21,7 @@ export const PORTAL_PREFIXES = [
   "/login",
   "/forgot-password",
   "/reset-password",
+  "/change-password",
   "/verify-email",
   "/accept-invitation",
   "/dashboard",

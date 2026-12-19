@@ -4,6 +4,7 @@ import { Logo } from "@portal/components/brand/Logo";
 import { LoginForm } from "./auth/LoginForm";
 import { ForgotPasswordForm } from "./auth/ForgotPasswordForm";
 import { ResetPasswordForm } from "./auth/ResetPasswordForm";
+import { ChangePasswordForm } from "./auth/ChangePasswordForm";
 import { VerifyEmailClient } from "./auth/VerifyEmailClient";
 import { AcceptInvitationClient } from "./auth/AcceptInvitationClient";
 
@@ -88,6 +89,19 @@ export function AcceptInvitationPage() {
     <main className="grid min-h-dvh place-items-center p-4">
       <section className="glass-strong w-full max-w-lg rounded-[2rem] p-8 sm:p-10 animate-reveal">
         <AcceptInvitationClient />
+      </section>
+    </main>
+  );
+}
+
+export function ChangePasswordPage() {
+  return (
+    <main className="grid min-h-dvh place-items-center p-4">
+      <section className="glass-strong w-full max-w-lg rounded-[2rem] p-8 sm:p-10 animate-reveal">
+        <Logo className="mb-8" />
+        <h1 className="text-2xl font-bold">Change your password</h1>
+        <p className="mt-2 text-sm leading-6 text-white/70">Choose a strong password to secure your {brand.product} account.</p>
+        <ChangePasswordForm />
       </section>
     </main>
   );

@@ -145,7 +145,7 @@ function regionOverrideDevMiddleware(): Plugin {
 
 /** Private workspace paths (served by portal.html). Keep in sync with src/portal/router.tsx and vercel.json. */
 const WORKSPACE_PREFIXES = [
-  "/login", "/forgot-password", "/reset-password", "/verify-email", "/accept-invitation",
+  "/login", "/forgot-password", "/reset-password", "/change-password", "/verify-email", "/accept-invitation",
   "/dashboard", "/shifts", "/attendance", "/people", "/insights", "/academy", "/connect",
   "/pulse", "/automations", "/settings", "/tasks", "/chat", "/tickets",
 ];

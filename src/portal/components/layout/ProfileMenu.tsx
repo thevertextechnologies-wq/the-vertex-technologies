@@ -222,6 +222,12 @@ export function ProfileMenu({ name, company, role, avatarUrl }: { name: string; 
             <p className="text-[11px] text-white/60">Email, role, job title and branch are managed by your company admin.</p>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <a
+                href="/change-password"
+                className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-gold-700 hover:underline sm:mr-auto"
+              >
+                Change password
+              </a>
               <Button type="button" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit" variant="gold" disabled={saving}>
                 {saving && <Loader2 size={15} className="animate-spin" />} Save changes

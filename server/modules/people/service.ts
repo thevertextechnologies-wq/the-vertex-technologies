@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { db } from "../../db.js";
 import { ApiError } from "../../http.js";
+import { hashPassword, registerSchema } from "../../auth/service.js";
 
 type PeopleRole = "OWNER" | "ADMIN" | "MANAGER" | "EMPLOYEE";
 
@@ -19,7 +20,7 @@ async function getManagerLocationIds(userId: string, companyId: string) {
   return scopes.map((scope) => scope.locationId);
 }
 
-export const employeeInput = z.object({
+const employeeFields = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
   email: z.string().email().optional(),
@@ -30,6 +31,19 @@ export const employeeInput = z.object({
   monthlySalary: z.number().int().nonnegative().nullable().optional(),
   workScheduleId: z.string().cuid().nullable().optional(),
   attendancePolicyId: z.string().cuid().nullable().optional(),
+});
+
+/**
+ * Optional sign-in account created together with the employee: the admin
+ * sets the password and hands it over; the employee must change it on first sign-in.
+ */
+const employeeAccountInput = z.object({
+  password: registerSchema.shape.password,
+  role: z.enum(["EMPLOYEE", "MANAGER", "ADMIN"]).default("EMPLOYEE"),
+});
+
+export const employeeInput = employeeFields.extend({
+  account: employeeAccountInput.optional(),
 });
 
 export async function listEmployees(
@@ -140,11 +154,70 @@ export async function createEmployee(
     }
   }
 
+  const { account, ...fields } = input;
+
   const data = canManageAll(role)
-    ? input
-    : (({ monthlySalary: _salary, ...safeInput }) => safeInput)(input);
+    ? fields
+    : (({ monthlySalary: _salary, ...safeInput }) => safeInput)(fields);
+
+  const loginEmail = fields.email?.trim().toLowerCase();
+
+  if (account) {
+    if (!canManageAll(role)) {
+      throw new ApiError(403, "Only owners and admins can create sign-in accounts");
+    }
+    if (account.role === "ADMIN" && role !== "OWNER") {
+      throw new ApiError(403, "Only the owner can create admin accounts");
+    }
+    if (!loginEmail) {
+      throw new ApiError(400, "An email address is required to create a sign-in account");
+    }
+    data.email = loginEmail;
+  }
+
+  // bcrypt is slow: hash before opening the transaction.
+  const passwordHash = account ? await hashPassword(account.password) : null;
 
   const employee = await db.$transaction(async (tx) => {
+    let linkedUserId: string | null = null;
+
+    if (account && passwordHash && loginEmail) {
+      const existingUser = await tx.user.findUnique({
+        where: { email: loginEmail },
+        select: { id: true },
+      });
+
+      if (existingUser) {
+        throw new ApiError(409, "An account with this email already exists");
+      }
+
+      const user = await tx.user.create({
+        data: {
+          name: `${fields.firstName} ${fields.lastName}`.trim(),
+          email: loginEmail,
+          passwordHash,
+          companyId,
+          role: account.role,
+          isActive: true,
+          // The admin vouches for the address; the employee signs in with the handed-over password.
+          emailVerifiedAt: new Date(),
+          mustChangePassword: true,
+        },
+        select: { id: true },
+      });
+
+      await tx.organizationMember.create({
+        data: {
+          userId: user.id,
+          companyId,
+          role: account.role,
+          isActive: true,
+        },
+      });
+
+      linkedUserId = user.id;
+    }
+
     const companyDefaults = await tx.company.findUnique({
       where: { id: companyId },
       select: {
@@ -203,6 +276,7 @@ export async function createEmployee(
         companyId,
         workScheduleId,
         attendancePolicyId,
+        ...(linkedUserId ? { userId: linkedUserId } : {}),
       },
       include: {
         location: { select: { id: true, name: true } },
@@ -212,15 +286,26 @@ export async function createEmployee(
         },
       },
     });
+  }).catch((error: unknown) => {
+    // Two admins adding the same email at once: the unique index catches the second.
+    if ((error as { code?: string } | null)?.code === "P2002") {
+      throw new ApiError(409, "An account with this email already exists");
+    }
+    throw error;
   });
 
-  if (canManageAll(role)) return employee;
+  if (canManageAll(role)) {
+    // The password itself is never echoed back: the admin already has it.
+    return account
+      ? { ...employee, account: { email: loginEmail, role: account.role } }
+      : employee;
+  }
 
   const { monthlySalary: _salary, ...safeEmployee } = employee;
   return safeEmployee;
 }
 
-export const employeeUpdateInput = employeeInput
+export const employeeUpdateInput = employeeFields
   .partial()
   .refine(
     (input) => Object.keys(input).length > 0,

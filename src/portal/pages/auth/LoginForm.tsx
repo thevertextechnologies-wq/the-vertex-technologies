@@ -99,6 +99,13 @@ export function LoginForm() {
         throw new Error(data.error || "Sign in failed");
       }
 
+      // An admin set this password: the employee picks their own before anything else.
+      if (data.user?.mustChangePassword) {
+        router.push("/change-password");
+        router.refresh();
+        return;
+      }
+
       const next = new URLSearchParams(
         window.location.search,
       ).get("next");

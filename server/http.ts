@@ -167,6 +167,13 @@ export function assertBodySize(req: Request, max = MAX_JSON_BYTES) {
  * - enforces minimum roles
  * - converts errors into JSON responses
  */
+/** All an account with an admin-set password may call until it picks its own. */
+const PASSWORD_CHANGE_ALLOWED = new Set([
+  "/api/v1/auth/me",
+  "/api/v1/auth/logout",
+  "/api/v1/auth/change-password",
+]);
+
 export function route<P = Record<string, string>>(
   fn: (ctx: Ctx<P>) => Promise<unknown>,
   opts: { minRole?: Role } = {},
@@ -182,7 +189,13 @@ export function route<P = Record<string, string>>(
         throw new ApiError(401, "Not signed in");
       }
 
-      const feature = featureForApiPath(new URL(req.url).pathname);
+      const pathname = new URL(req.url).pathname;
+
+      if (session.mustChangePassword && !PASSWORD_CHANGE_ALLOWED.has(pathname)) {
+        throw new ApiError(403, "Please change your password to continue");
+      }
+
+      const feature = featureForApiPath(pathname);
 
       if (feature && !hasFeature(session, feature)) {
         throw new ApiError(

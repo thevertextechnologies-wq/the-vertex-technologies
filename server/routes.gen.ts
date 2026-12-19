@@ -90,6 +90,7 @@ import * as r86 from "./api/v1/courses/[id]/lessons/[lessonId]/route.js";
 import * as r87 from "./api/v1/courses/[id]/materials/[materialId]/route.js";
 import * as r88 from "./api/v1/courses/[id]/questions/[questionId]/route.js";
 import * as r89 from "./api/v1/courses/[id]/materials/[materialId]/download/route.js";
+import * as r90 from "./api/v1/auth/change-password/route.js";
 
 export const routeTable = [
   { pattern: "/api/cron/attendance-exceptions", mod: r0 as Record<string, unknown> },
@@ -120,6 +121,7 @@ export const routeTable = [
   { pattern: "/api/v1/auth/me", mod: r25 as Record<string, unknown> },
   { pattern: "/api/v1/auth/resend-verification", mod: r26 as Record<string, unknown> },
   { pattern: "/api/v1/auth/reset-password", mod: r27 as Record<string, unknown> },
+  { pattern: "/api/v1/auth/change-password", mod: r90 as Record<string, unknown> },
   { pattern: "/api/v1/auth/verify-email", mod: r28 as Record<string, unknown> },
   { pattern: "/api/v1/chat/logs", mod: r29 as Record<string, unknown> },
   { pattern: "/api/v1/chat/people", mod: r30 as Record<string, unknown> },

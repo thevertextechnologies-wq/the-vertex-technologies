@@ -11,7 +11,7 @@
     { "source": "/api/cron/:path*", "destination": "/api/portal?__route=cron/:path*" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     {
-      "source": "/:page(login|forgot-password|reset-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
+      "source": "/:page(login|forgot-password|reset-password|change-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
       "destination": "/portal"
     },
     {
@@ -21,7 +21,7 @@
   ],
   "headers": [
     {
-      "source": "/:page(login|forgot-password|reset-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
+      "source": "/:page(login|forgot-password|reset-password|change-password|verify-email|accept-invitation|dashboard|shifts|attendance|people|insights|academy|connect|pulse|automations|settings|tasks|chat|tickets)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {

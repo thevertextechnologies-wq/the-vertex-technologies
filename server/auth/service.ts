@@ -239,6 +239,7 @@ export async function login(
     name: user.name || employeeName || user.email,
     company: membership.company.name,
     avatarUrl: user.avatarUrl ?? null,
+    mustChangePassword: user.mustChangePassword,
     features: resolveFeatureFlags(membership.company.featureFlags),
   };
 
@@ -415,6 +416,7 @@ export async function resetPassword(
       },
       data: {
         passwordHash,
+        mustChangePassword: false,
         passwordResetTokenHash: null,
         passwordResetExpiresAt: null,
       },
@@ -439,4 +441,61 @@ export async function resetPassword(
   return {
     message: "Your password has been updated. Please sign in again.",
   };
+}
+
+// --------------------------------------------------
+// Change password (signed in)
+// --------------------------------------------------
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: registerSchema.shape.password,
+});
+
+/**
+ * A signed-in user replaces their password. Clears the admin-set
+ * "must change password" flag and signs out every other session.
+ */
+export async function changePassword(
+  userId: string,
+  currentSessionId: string,
+  input: z.infer<typeof changePasswordSchema>,
+) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { id: true, passwordHash: true, isActive: true },
+  });
+
+  if (!user || !user.isActive) {
+    throw new ApiError(401, "Not signed in");
+  }
+
+  if (!(await bcrypt.compare(input.currentPassword, user.passwordHash))) {
+    throw new ApiError(400, "Your current password is not correct");
+  }
+
+  if (await bcrypt.compare(input.newPassword, user.passwordHash)) {
+    throw new ApiError(400, "Choose a new password that is different from the current one");
+  }
+
+  const passwordHash = await hashPassword(input.newPassword);
+  const now = new Date();
+
+  await db.$transaction([
+    db.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        mustChangePassword: false,
+        passwordResetTokenHash: null,
+        passwordResetExpiresAt: null,
+      },
+    }),
+    db.authSession.updateMany({
+      where: { userId: user.id, revokedAt: null, id: { not: currentSessionId } },
+      data: { revokedAt: now },
+    }),
+  ]);
+
+  return { message: "Your password has been changed." };
 }

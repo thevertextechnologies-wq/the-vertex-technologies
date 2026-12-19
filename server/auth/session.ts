@@ -17,6 +17,8 @@ export type Session = {
   name: string;
   company: string;
   avatarUrl: string | null;
+  /** An admin set this password: the user must choose their own before using the workspace. */
+  mustChangePassword: boolean;
   /** Modules the company has on or off (Settings → Features). */
   features: FeatureFlags;
 };
@@ -118,6 +120,7 @@ export async function verifySession(
       name: user.name || employeeName || user.email,
       company: membership.company.name,
       avatarUrl: user.avatarUrl ?? null,
+      mustChangePassword: user.mustChangePassword,
       features: resolveFeatureFlags(membership.company.featureFlags),
     };
   } catch {

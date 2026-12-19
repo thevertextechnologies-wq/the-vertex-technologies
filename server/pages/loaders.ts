@@ -206,6 +206,8 @@ const people: PageLoader = async ({ session }) => {
     canManageLeave,
     canManageEmployees: ["OWNER", "ADMIN", "MANAGER"].includes(session.role),
     canManageAttendanceSettings: isAdmin(session.role),
+    canCreateAccounts: isAdmin(session.role),
+    canCreateAdmins: session.role === "OWNER",
     locations,
     departments,
   });

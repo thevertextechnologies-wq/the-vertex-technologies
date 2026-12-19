@@ -79,6 +79,8 @@ export function PeopleView({
   canManageLeave,
   canManageEmployees,
   canManageAttendanceSettings,
+  canCreateAccounts = false,
+  canCreateAdmins = false,
   locations,
   departments,
 }: {
@@ -88,6 +90,8 @@ export function PeopleView({
   canManageLeave: boolean;
   canManageEmployees: boolean;
   canManageAttendanceSettings: boolean;
+  canCreateAccounts?: boolean;
+  canCreateAdmins?: boolean;
   locations: OrganizationOption[];
   departments: OrganizationOption[];
 }) {
@@ -103,6 +107,7 @@ export function PeopleView({
     (typeof profileTabs)[number]["id"] | "attendance"
   >("overview");
   const [adding, setAdding] = useState(false);
+  const [newLogin, setNewLogin] = useState<NewLogin | null>(null);
   const [editing, setEditing] = useState(false);
   const [decidingId, setDecidingId] = useState<string | null>(null);
 
@@ -670,7 +675,9 @@ export function PeopleView({
           locations={locations}
           departments={departments}
           canSeePay={canSeePay}
-          onSave={(p) => {
+          canCreateAccounts={canCreateAccounts}
+          canCreateAdmins={canCreateAdmins}
+          onSave={(p, login) => {
             setPeople((all) => [p, ...all]);
             setSelectedId(p.id);
             setBranch("All");
@@ -678,10 +685,14 @@ export function PeopleView({
             setQ("");
             setTab("directory");
             setAdding(false);
+            if (login) setNewLogin({ ...login, name: p.name });
             toast(`${p.name} added successfully`);
           }}
         />
       )}
+
+      <LoginDetailsModal login={newLogin} onClose={() => setNewLogin(null)} />
+
 
       {canManageEmployees && selected && (
         <EditEmployee
@@ -740,6 +751,108 @@ function DocList({ docs }: { docs: Person["documents"] }) {
 }
 
 
+type LoginRole = "EMPLOYEE" | "MANAGER" | "ADMIN";
+type NewLogin = { name: string; email: string; password: string; role: LoginRole };
+
+const LOGIN_ROLE_LABEL: Record<LoginRole, string> = {
+  EMPLOYEE: "Employee",
+  MANAGER: "Manager",
+  ADMIN: "Admin",
+};
+
+/** Same rules as the server: 12+ characters with lower, upper, number and symbol. */
+function passwordProblem(password: string): string | null {
+  if (password.length < 12) return "The password needs at least 12 characters.";
+  if (!/[a-z]/.test(password)) return "The password needs a lowercase letter.";
+  if (!/[A-Z]/.test(password)) return "The password needs an uppercase letter.";
+  if (!/[0-9]/.test(password)) return "The password needs a number.";
+  if (!/[^A-Za-z0-9]/.test(password)) return "The password needs a symbol, such as ! or #.";
+  return null;
+}
+
+/** A random 14-character password that meets the rules, without look-alike characters. */
+function generatePassword(): string {
+  const sets = ["abcdefghijkmnpqrstuvwxyz", "ABCDEFGHJKLMNPQRSTUVWXYZ", "23456789", "!@#$%*?"];
+  const all = sets.join("");
+  const pick = (chars: string) => {
+    const n = new Uint32Array(1);
+    crypto.getRandomValues(n);
+    return chars[n[0] % chars.length];
+  };
+  const chars = [...sets.map(pick), ...Array.from({ length: 10 }, () => pick(all))];
+  for (let i = chars.length - 1; i > 0; i--) {
+    const n = new Uint32Array(1);
+    crypto.getRandomValues(n);
+    const j = n[0] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        } catch {
+          /* clipboard blocked: the value is on screen to copy by hand */
+        }
+      }}
+    >
+      {copied ? "Copied" : label}
+    </Button>
+  );
+}
+
+/** Shown once after an employee is added with a login, so the admin can hand the details over. */
+function LoginDetailsModal({ login, onClose }: { login: NewLogin | null; onClose: () => void }) {
+  if (!login) return null;
+  const message = `Vertex Workspace login\nLink: ${window.location.origin}/login\nEmail: ${login.email}\nPassword: ${login.password}\nYou will be asked to set your own password the first time you sign in.`;
+
+  return (
+    <Modal open onClose={onClose} title="Login created">
+      <div className="space-y-4">
+        <p className="text-sm text-white/70">
+          Share these details with <strong className="text-white">{login.name}</strong>. This password is shown only now.
+          They will be asked to set their own password the first time they sign in.
+        </p>
+
+        <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-white/60">Login page</span>
+            <span className="font-mono text-white">{window.location.origin}/login</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-white/60">Email</span>
+            <span className="font-mono text-white">{login.email}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-white/60">Password</span>
+            <span className="font-mono text-white">{login.password}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-white/60">Role</span>
+            <span className="text-white">{LOGIN_ROLE_LABEL[login.role]}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          <CopyButton value={login.password} label="Copy password" />
+          <CopyButton value={message} label="Copy all details" />
+          <Button variant="gold" type="button" onClick={onClose}>
+            Done
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function AddEmployee({
   open,
   onClose,
@@ -747,13 +860,17 @@ function AddEmployee({
   locations,
   departments,
   canSeePay,
+  canCreateAccounts,
+  canCreateAdmins,
 }: {
   open: boolean;
   onClose: () => void;
-  onSave: (person: Person) => void;
+  onSave: (person: Person, login?: { email: string; password: string; role: LoginRole }) => void;
   locations: OrganizationOption[];
   departments: OrganizationOption[];
   canSeePay: boolean;
+  canCreateAccounts: boolean;
+  canCreateAdmins: boolean;
 }) {
   const [f, setF] = useState({
     name: "",
@@ -764,6 +881,10 @@ function AddEmployee({
     phone: "",
     salary: "",
   });
+  const [createLogin, setCreateLogin] = useState(canCreateAccounts);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginRole, setLoginRole] = useState<LoginRole>("EMPLOYEE");
 
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -787,6 +908,20 @@ function AddEmployee({
       return;
     }
 
+    const withLogin = canCreateAccounts && createLogin;
+
+    if (withLogin) {
+      if (!f.email.trim()) {
+        setError("Enter an email address: the employee signs in with it.");
+        return;
+      }
+      const problem = passwordProblem(password);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
@@ -801,6 +936,7 @@ function AddEmployee({
         ...(canSeePay
           ? { monthlySalary: f.salary ? Number(f.salary) : null }
           : {}),
+        ...(withLogin ? { account: { password, role: loginRole } } : {}),
       };
 
       const response = await fetch("/api/v1/employees", {
@@ -851,7 +987,12 @@ function AddEmployee({
         documents: [],
       };
 
-      onSave(person);
+      onSave(
+        person,
+        result.account
+          ? { email: result.account.email, password, role: result.account.role as LoginRole }
+          : undefined,
+      );
 
       setF({
         name: "",
@@ -862,6 +1003,9 @@ function AddEmployee({
         phone: "",
         salary: "",
       });
+      setPassword("");
+      setShowPassword(false);
+      setLoginRole("EMPLOYEE");
       setProgress(0);
     } catch (err) {
       setError(
@@ -907,10 +1051,11 @@ function AddEmployee({
             />
           </Field>
 
-          <Field label="Email address">
+          <Field label={canCreateAccounts && createLogin ? "Email address (used to sign in)" : "Email address"}>
             <Input
               name="email"
               type="email"
+              required={canCreateAccounts && createLogin}
               placeholder="employee@example.com"
               value={f.email}
               onChange={(e) =>
@@ -994,6 +1139,64 @@ function AddEmployee({
           )}
         </div>
 
+        {canCreateAccounts && (
+          <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-[var(--color-brand-red)]"
+                checked={createLogin}
+                onChange={(e) => setCreateLogin(e.target.checked)}
+              />
+              <span>
+                <span className="block text-sm font-medium text-white">Create a login for this employee</span>
+                <span className="block text-xs text-white/60">
+                  They sign in with the email above and this password. They must set their own password the first time.
+                </span>
+              </span>
+            </label>
+
+            {createLogin && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Password" hint="12+ characters with upper and lower case, a number and a symbol">
+                  <div className="flex gap-2">
+                    <Input
+                      name="loginPassword"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <Button type="button" onClick={() => setShowPassword((v) => !v)}>
+                      {showPassword ? "Hide" : "Show"}
+                    </Button>
+                  </div>
+                </Field>
+
+                <Field label="Access level">
+                  <Select value={loginRole} onChange={(e) => setLoginRole(e.target.value as LoginRole)}>
+                    <option value="EMPLOYEE">Employee</option>
+                    <option value="MANAGER">Manager</option>
+                    {canCreateAdmins && <option value="ADMIN">Admin</option>}
+                  </Select>
+                </Field>
+
+                <div className="sm:col-span-2">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setPassword(generatePassword());
+                      setShowPassword(true);
+                    }}
+                  >
+                    Generate a strong password
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {error && (
           <p className="rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-300">
             {error}
@@ -1014,7 +1217,7 @@ function AddEmployee({
             type="submit"
             disabled={loading}
           >
-            {loading ? "Saving..." : "Save employee"}
+            {loading ? "Saving..." : canCreateAccounts && createLogin ? "Save and create login" : "Save employee"}
           </Button>
         </div>
       </form>

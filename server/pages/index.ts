@@ -53,6 +53,7 @@ export async function handlePageRequest(request: Request, rest: string): Promise
 
     const session = await getSession();
     if (!session) return Response.json({ kind: "unauthenticated" }, { status: 401 });
+    if (session.mustChangePassword) return Response.json({ kind: "redirect", to: "/change-password" });
 
     const outcome = await loader({ session, params, search: new URL(request.url).searchParams });
     return Response.json(encodeDates(outcome));
