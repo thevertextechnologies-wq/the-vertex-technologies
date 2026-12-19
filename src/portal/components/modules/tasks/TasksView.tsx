@@ -82,12 +82,12 @@ export function TasksView({ boards: initialBoards, people, canCreate, me, initia
         <p className="text-sm text-white/70">{boards.length ? `${boards.length} board${boards.length === 1 ? "" : "s"} you can see` : "No boards yet"}</p>
         {canCreate && (
           <Button variant="gold" onClick={() => setCreating(true)}>
-            <Plus size={16} /> New board
+            <Plus size={16} /> New project board
           </Button>
         )}
       </div>
       {boards.length === 0 ? (
-        <Empty text={canCreate ? "Create your first board, add your team, and start adding cards." : "You haven't been added to a board yet. Ask your manager to add you."} />
+        <Empty text={canCreate ? "Create a board for each project, add the people working on it, and start adding cards." : "You haven't been added to a board yet. Ask your manager to add you."} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {boards.map((b, i) => (
@@ -650,16 +650,21 @@ function BoardForm({ open, people, me, board, onClose, onSaved, onArchived }: { 
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={board ? "Board settings" : "New board"} wide>
+    <Modal open={open} onClose={onClose} title={board ? "Board settings" : "New project board"} wide>
       <div className="space-y-4">
-        <Field label="Board name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="e.g. Store launch, Q1 hiring" />
+        <Field label="Project name">
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="e.g. Client website, Mobile app, Q1 marketing" />
         </Field>
         <Field label="Description">
           <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} className="min-h-16" />
         </Field>
-        <Field label={`Members · ${selected.size}`} hint="Only members (and owners or admins) can see this board.">
+        <Field label={`Members · ${selected.size}`} hint="Only members (and owners or admins) can see this board. Employees appear here once they have a login: add it in People → Add employee.">
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" />
+          {people.length <= 1 && (
+            <p className="mt-2 rounded-xl border border-gold-400/40 bg-gold-400/10 px-3 py-2 text-xs text-white/75">
+              Nobody else has a login yet. Create logins in People → Add employee, then add them here.
+            </p>
+          )}
           <ul className="mt-2 max-h-60 space-y-1 overflow-y-auto pr-1">
             {shown.map((p) => (
               <li key={p.userId}>
@@ -688,7 +693,7 @@ function BoardForm({ open, people, me, board, onClose, onSaved, onArchived }: { 
             Cancel
           </Button>
           <Button variant="gold" onClick={save} disabled={busy || name.trim().length < 2}>
-            {busy ? "Saving…" : board ? "Save" : "Create board"}
+            {busy ? "Saving…" : board ? "Save" : "Create project board"}
           </Button>
         </div>
       </div>

@@ -1,11 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /portal
-Disallow: /login
-Disallow: /dashboard
-Disallow: /accept-invitation
-Disallow: /reset-password
-Disallow: /change-password
-Disallow: /verify-email
 Sitemap: https://www.thevertextechnologies.com/sitemap.xml
